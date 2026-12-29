@@ -1,0 +1,87 @@
+/* Mobile first: --space-10 vertical abaixo de --breakpoint-md (768px). */
+.features {
+  padding: var(--space-10) 0;
+}
+
+@media (min-width: 768px) {
+  .features {
+    padding: var(--space-16) 0;
+  }
+}
+
+.title {
+  margin: 0;
+  text-align: center;
+}
+
+.description {
+  margin: var(--space-2) 0 0;
+  text-align: center;
+}
+
+/* Itens de grid esticam por padrão: os cards da mesma linha ficam com a mesma altura. */
+.grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-6);
+  margin-top: var(--space-8);
+}
+
+@media (min-width: 768px) {
+  .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* Card de recurso: faixa da marca no topo, ícone em destaque e leve elevação no hover. */
+.card {
+  position: relative;
+  overflow: hidden;
+  scroll-margin-top: calc(var(--layout-topbar-height) + var(--space-6));
+  transition:
+    transform var(--duration-normal) var(--ease-standard),
+    box-shadow var(--duration-normal) var(--ease-standard);
+}
+
+.card::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  background-image: var(--gradient-brand);
+}
+
+.card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+.icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  color: var(--color-primary);
+  background-color: var(--color-primary-soft);
+  border-radius: var(--radius-md);
+}
+
+.cardTitle {
+  margin: var(--space-4) 0 0;
+}
+
+.cardDescription {
+  margin: var(--space-2) 0 0;
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-normal);
+  color: var(--color-text-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .card:hover {
+    transition: none;
+    transform: none;
+  }
+}

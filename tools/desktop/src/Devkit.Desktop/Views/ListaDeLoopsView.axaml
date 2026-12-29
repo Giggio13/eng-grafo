@@ -1,0 +1,32 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Devkit.Desktop.ViewModels"
+             xmlns:ui="using:Devkit.Desktop.Ui"
+             xmlns:v="using:Devkit.Desktop.Views"
+             x:Class="Devkit.Desktop.Views.ListaDeLoopsView"
+             x:DataType="vm:ListaDeLoopsVM">
+  <StackPanel Spacing="24">
+    <Grid ColumnDefinitions="*,Auto">
+      <StackPanel Spacing="6">
+        <TextBlock Text="Loops" Classes="h1"/>
+        <TextBlock Text="{Binding Resumo}" Classes="sub" FontSize="14"/>
+      </StackPanel>
+      <Button Grid.Column="1" Classes="prim" Command="{Binding App.IrCommand}" CommandParameter="novo-loop" VerticalAlignment="Bottom">
+        <StackPanel Orientation="Horizontal" Spacing="8"><ui:Icone Nome="plus" Width="15" Height="15"/><TextBlock Text="Novo loop" FontSize="14"/></StackPanel>
+      </Button>
+    </Grid>
+    <TextBlock Classes="mute" Text="Ordenados por status: executando primeiro, concluídos por último. Fechar o devkit não para um loop: ele roda no vigia, em segundo plano."/>
+    <ItemsControl ItemsSource="{Binding Loops}">
+      <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="14"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+      <ItemsControl.ItemTemplate><DataTemplate x:DataType="vm:CartaoLoopVM"><v:CartaoLoopView/></DataTemplate></ItemsControl.ItemTemplate>
+    </ItemsControl>
+    <Border Classes="card" IsVisible="{Binding Vazia}" Padding="32">
+      <StackPanel Spacing="10" HorizontalAlignment="Center">
+        <ui:Icone Nome="loop" Width="28" Height="28" HorizontalAlignment="Center"/>
+        <TextBlock Text="Nenhum loop ainda" Classes="h3" HorizontalAlignment="Center"/>
+        <TextBlock Text="Um loop entrega um objetivo em etapas, uma spec por etapa, com verificações e commits automáticos." Classes="sub" HorizontalAlignment="Center"/>
+        <Button Classes="prim" Content="Criar o primeiro loop" HorizontalAlignment="Center" Command="{Binding App.IrCommand}" CommandParameter="novo-loop" Margin="0,8,0,0"/>
+      </StackPanel>
+    </Border>
+  </StackPanel>
+</UserControl>

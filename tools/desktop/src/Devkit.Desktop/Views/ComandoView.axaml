@@ -1,0 +1,86 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Devkit.Desktop.ViewModels"
+             xmlns:ui="using:Devkit.Desktop.Ui"
+             xmlns:v="using:Devkit.Desktop.Views"
+             x:Class="Devkit.Desktop.Views.ComandoView"
+             x:DataType="vm:ComandoVM">
+  <StackPanel Spacing="22">
+    <Grid ColumnDefinitions="*,Auto">
+      <StackPanel Spacing="6">
+        <TextBlock Text="{Binding Titulo}" Classes="h1"/>
+        <TextBlock Text="{Binding Descricao}" Classes="sub" FontSize="14" TextWrapping="Wrap"/>
+      </StackPanel>
+      <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10" VerticalAlignment="Bottom">
+        <Border Classes="pill" ui:Tom.Bg="{Binding ResultadoTom}" IsVisible="{Binding Resultado, Converter={x:Static ui:Conv.NaoVazio}}">
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <TextBlock Text="{Binding Resultado}" ui:Tom.Fg="{Binding ResultadoTom}" LetterSpacing="0"/>
+            <TextBlock Text="{Binding Tempo}" Classes="mono" ui:Tom.Fg="{Binding ResultadoTom}" LetterSpacing="0"/>
+          </StackPanel>
+        </Border>
+        <Button Classes="danger" Command="{Binding PararCommand}" IsVisible="{Binding Rodando}">
+          <StackPanel Orientation="Horizontal" Spacing="8"><ui:Icone Nome="stop" Width="13" Height="13"/><TextBlock Text="Parar"/></StackPanel>
+        </Button>
+        <Button Classes="prim" Command="{Binding RodarCommand}" IsVisible="{Binding TemComando}" IsEnabled="{Binding !Rodando}">
+          <StackPanel Orientation="Horizontal" Spacing="8"><ui:Icone Nome="play" Width="13" Height="13"/><TextBlock Text="Rodar"/></StackPanel>
+        </Button>
+      </StackPanel>
+    </Grid>
+
+    <Border Classes="card2" IsVisible="{Binding TemComando}">
+      <Grid ColumnDefinitions="Auto,*,Auto">
+        <TextBlock Text="$" Classes="mono mute" Margin="0,0,10,0"/>
+        <SelectableTextBlock Grid.Column="1" Text="{Binding Comando}" FontFamily="{StaticResource Mono}" FontSize="13"/>
+        <TextBlock Grid.Column="2" Classes="mono mute" Text="{Binding PastaTexto}" Margin="12,0,0,0"/>
+      </Grid>
+    </Border>
+
+    <ItemsControl ItemsSource="{Binding Subitens}" IsVisible="{Binding TemSubitens}">
+      <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="2" ColumnSpacing="12" RowSpacing="12"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+      <ItemsControl.ItemTemplate>
+        <DataTemplate x:DataType="vm:SubitemVM">
+          <Border Classes="card" Padding="16,14" ToolTip.Tip="{Binding Dica}" Opacity="{Binding Habilitado, Converter={x:Static ui:Texto.Opacidade}}">
+            <Grid ColumnDefinitions="*,Auto,Auto">
+              <StackPanel Spacing="3" VerticalAlignment="Center">
+                <TextBlock Text="{Binding Nome}" Classes="mono" FontWeight="SemiBold"/>
+                <TextBlock Text="{Binding Descricao}" Classes="sub" FontSize="12.5" IsVisible="{Binding TemDescricao}" TextWrapping="Wrap"/>
+              </StackPanel>
+              <Border Grid.Column="1" Classes="tag" ui:Tom.Bg="{Binding Tom}" IsVisible="{Binding TemEtiqueta}" Margin="10,0">
+                <TextBlock Text="{Binding Etiqueta}" ui:Tom.Fg="{Binding Tom}"/>
+              </Border>
+              <Button Grid.Column="2" Classes="sec" IsEnabled="{Binding Habilitado}"
+                      Command="{Binding $parent[ItemsControl].((vm:ComandoVM)DataContext).RodarSubitemCommand}" CommandParameter="{Binding}">
+                <StackPanel Orientation="Horizontal" Spacing="6"><ui:Icone Nome="play" Width="11" Height="11"/><TextBlock Text="Rodar"/></StackPanel>
+              </Button>
+            </Grid>
+          </Border>
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+
+    <Border Classes="card" IsVisible="{Binding TemHistorico}">
+      <StackPanel Spacing="10">
+        <TextBlock Text="Últimas execuções" Classes="h3"/>
+        <TextBlock Text="nenhuma execução ainda" Classes="mute" IsVisible="{Binding Execucoes.Count, Converter={x:Static ui:Conv.Vazio2}}"/>
+        <ItemsControl ItemsSource="{Binding Execucoes}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:ExecucaoTestesVM">
+              <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0" Padding="0,9">
+                <Grid ColumnDefinitions="56,Auto,*">
+                  <TextBlock Text="{Binding Numero}" Classes="mono mute"/>
+                  <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="5" Width="90">
+                    <ui:Icone Nome="{Binding Icone}" Width="13" Height="13" ui:Tom.Fg="{Binding Tom}"/>
+                    <TextBlock Text="{Binding Rotulo}" ui:Tom.Fg="{Binding Tom}" FontWeight="SemiBold"/>
+                  </StackPanel>
+                  <TextBlock Grid.Column="2" Text="{Binding Meta}" Classes="sub"/>
+                </Grid>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+    </Border>
+
+    <v:ConsoleView DataContext="{Binding Console}" Titulo="Console" Altura="460"/>
+  </StackPanel>
+</UserControl>

@@ -1,0 +1,42 @@
+/* Mobile first: ações abaixo da descrição, alinhadas à esquerda. */
+.header {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-4);
+  margin-bottom: var(--space-6);
+}
+
+.text {
+  min-width: 0;
+}
+
+.title {
+  margin: 0;
+}
+
+.description {
+  margin: var(--space-2) 0 0;
+  font-size: var(--font-size-md);
+  line-height: var(--line-height-normal);
+  color: var(--color-text-muted);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+/* A partir de --breakpoint-md (768px): ações à direita, alinhadas pelo topo. */
+@media (min-width: 768px) {
+  .header {
+    flex-direction: row;
+    justify-content: space-between;
+    margin-bottom: var(--space-8);
+  }
+
+  .actions {
+    flex-shrink: 0;
+  }
+}

@@ -1,0 +1,22 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="using:Devkit.Desktop"
+             x:Class="Devkit.Desktop.App"
+             RequestedThemeVariant="Dark">
+  <Application.DataTemplates>
+    <local:Localizador/>
+  </Application.DataTemplates>
+  <Application.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceInclude Source="avares://Devkit.Desktop/Tema/Cores.axaml"/>
+      </ResourceDictionary.MergedDictionaries>
+    </ResourceDictionary>
+  </Application.Resources>
+  <Application.Styles>
+    <FluentTheme/>
+    <StyleInclude Source="avares://Devkit.Desktop/Tema/Estilos.axaml"/>
+    <StyleInclude Source="avares://Devkit.Desktop/Tema/Tons.axaml"/>
+    <StyleInclude Source="avares://Devkit.Desktop/Tema/Componentes.axaml"/>
+  </Application.Styles>
+</Application>

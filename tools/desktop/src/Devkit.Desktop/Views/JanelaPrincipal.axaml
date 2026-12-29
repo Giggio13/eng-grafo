@@ -1,0 +1,181 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Devkit.Desktop.ViewModels"
+        xmlns:ui="using:Devkit.Desktop.Ui"
+        x:Class="Devkit.Desktop.Views.JanelaPrincipal"
+        x:DataType="vm:PrincipalVM"
+        Title="devkit"
+        Width="1480" Height="940" MinWidth="1040" MinHeight="640"
+        WindowStartupLocation="CenterScreen"
+        FontFamily="fonts:Inter#Inter">
+  <Window.KeyBindings>
+    <KeyBinding Gesture="Ctrl+K" Command="{Binding AbrirBuscaCommand}"/>
+    <KeyBinding Gesture="Meta+K" Command="{Binding AbrirBuscaCommand}"/>
+  </Window.KeyBindings>
+
+  <Grid ColumnDefinitions="268,*">
+    <!-- ───────────── lateral ───────────── -->
+    <Border Background="{DynamicResource Side}" BorderBrush="{DynamicResource Line}" BorderThickness="0,0,1,0">
+      <DockPanel Margin="12,18,12,14">
+        <!-- marca -->
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="11" Margin="8,0,0,22">
+          <Border Width="36" Height="36" CornerRadius="9" Background="{StaticResource Logo}">
+            <TextBlock Text="›_" Foreground="White" FontWeight="Bold" FontSize="15" FontFamily="{StaticResource Mono}"
+                       HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,-2,0,0"/>
+          </Border>
+          <StackPanel VerticalAlignment="Center" Spacing="1">
+            <TextBlock Text="devkit" FontWeight="Bold" FontSize="16"/>
+            <TextBlock Text="{Binding Versao}" Classes="mono mute" FontSize="11"/>
+          </StackPanel>
+        </StackPanel>
+
+        <!-- rodapé: projeto e branch -->
+        <Border DockPanel.Dock="Bottom" BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0" Padding="8,12,4,0">
+          <StackPanel Spacing="7">
+            <Grid ColumnDefinitions="Auto,*,Auto">
+              <ui:Icone Nome="folder" Width="14" Height="14" Margin="0,0,8,0"/>
+              <TextBlock Grid.Column="1" Text="{Binding Pasta}" Classes="mono" FontSize="12" Foreground="{DynamicResource Text2}"
+                         TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Ctx.Raiz}" VerticalAlignment="Center"/>
+              <Button Grid.Column="2" Classes="ghost" Padding="6,2" FontSize="11.5" Content="Trocar" Click="TrocarProjeto"
+                      ToolTip.Tip="Abrir outro projeto (pasta de um repositório)"/>
+            </Grid>
+            <Grid ColumnDefinitions="Auto,*,Auto">
+              <ui:Icone Nome="branch" Width="14" Height="14" Margin="0,0,8,0" Foreground="{DynamicResource Run}"/>
+              <TextBlock Grid.Column="1" Text="{Binding Branch}" Classes="mono" FontSize="12" Foreground="{DynamicResource Run}" TextTrimming="CharacterEllipsis"/>
+              <TextBlock Grid.Column="2" Text="{Binding AFrente}" Classes="mono mute" FontSize="11" Margin="0,0,6,0"/>
+            </Grid>
+          </StackPanel>
+        </Border>
+
+        <!-- navegação -->
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+          <StackPanel Spacing="2">
+            <Button Classes="nav" DataContext="{Binding Inicio}" ui:Tom.Classe="{Binding Classe}" Command="{Binding EscolherCommand}" Margin="0,0,0,14">
+              <StackPanel Orientation="Horizontal" Spacing="12">
+                <ui:Icone Nome="{Binding Icone}" Width="17" Height="17"/>
+                <TextBlock Text="{Binding Nome}" VerticalAlignment="Center"/>
+              </StackPanel>
+            </Button>
+            <ItemsControl ItemsSource="{Binding Grupos}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:GrupoNavVM">
+                  <StackPanel Spacing="2" Margin="0,0,0,16">
+                    <TextBlock Text="{Binding Nome, Converter={x:Static ui:Texto.Maiusculas}}" Classes="cap" Margin="12,0,0,6"/>
+                    <ItemsControl ItemsSource="{Binding Itens}">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:AcaoVM">
+                          <Button Classes="nav" ui:Tom.Classe="{Binding Classe}" Command="{Binding EscolherCommand}" IsEnabled="{Binding Habilitado}"
+                                  ToolTip.Tip="{Binding Dica}" ToolTip.ShowOnDisabled="True" Margin="0,1">
+                            <Grid ColumnDefinitions="Auto,*,Auto">
+                              <ui:Icone Nome="{Binding Icone}" Width="17" Height="17" Margin="0,0,12,0"/>
+                              <TextBlock Grid.Column="1" Text="{Binding Nome}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                              <Border Grid.Column="2" Classes="badge" ui:Tom.Bg="{Binding BadgeTom}" IsVisible="{Binding TemBadge}">
+                                <TextBlock Text="{Binding Badge}" ui:Tom.Fg="{Binding BadgeTom}"/>
+                              </Border>
+                            </Grid>
+                          </Button>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </StackPanel>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </ScrollViewer>
+      </DockPanel>
+    </Border>
+
+    <!-- ───────────── área principal ───────────── -->
+    <DockPanel Grid.Column="1">
+      <Border DockPanel.Dock="Top" BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1" Padding="40,14">
+        <Grid ColumnDefinitions="*,Auto,Auto">
+          <Button Classes="plano" HorizontalAlignment="Left" Width="580" Command="{Binding AbrirBuscaCommand}" CornerRadius="10">
+            <Border Background="{DynamicResource Surf}" BorderBrush="{DynamicResource Line2}" BorderThickness="1" CornerRadius="10" Height="40" Padding="14,0">
+              <Grid ColumnDefinitions="Auto,*,Auto">
+                <ui:Icone Nome="search" Width="16" Height="16" Margin="0,0,10,0" Foreground="{DynamicResource Text3}"/>
+                <TextBlock Grid.Column="1" Text="Buscar ações, loops e telas…" Foreground="{DynamicResource Text3}" VerticalAlignment="Center" FontSize="14"/>
+                <Border Grid.Column="2" Background="{DynamicResource Surf2}" BorderBrush="{DynamicResource Line2}" BorderThickness="1" CornerRadius="5" Padding="6,1" VerticalAlignment="Center">
+                  <TextBlock Text="⌘K" Classes="mono mute" FontSize="11"/>
+                </Border>
+              </Grid>
+            </Border>
+          </Button>
+          <Button Grid.Column="1" Classes="sec" CornerRadius="999" Margin="0,0,10,0" Command="{Binding IrCommand}" CommandParameter="status"
+                  ToolTip.Tip="{Binding ServicosDica}">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <Ellipse Width="8" Height="8" ui:Tom.Fill="{Binding ServicosTom}"/>
+              <TextBlock Text="{Binding Servicos}" Foreground="{DynamicResource Text2}" FontSize="12.5"/>
+            </StackPanel>
+          </Button>
+          <Button Grid.Column="2" Classes="sec" Width="40" Height="36" Padding="0" Command="{Binding AlternarTemaCommand}" ToolTip.Tip="{Binding DicaTema}">
+            <ui:Icone Nome="{Binding IconeTema}" Width="17" Height="17" HorizontalAlignment="Center"/>
+          </Button>
+        </Grid>
+      </Border>
+      <Border DockPanel.Dock="Bottom" IsVisible="{Binding Aviso, Converter={x:Static ui:Conv.NaoVazio}}" Background="{DynamicResource ErrBand}" Padding="40,8">
+        <TextBlock Text="{Binding Aviso}" Foreground="{DynamicResource Err}" TextWrapping="Wrap"/>
+      </Border>
+      <ScrollViewer x:Name="Rolagem" HorizontalScrollBarVisibility="Disabled">
+        <ContentControl Content="{Binding Pagina}" Margin="40,28,40,56" MaxWidth="1400"/>
+      </ScrollViewer>
+    </DockPanel>
+
+    <!-- ───────────── busca global ───────────── -->
+    <Panel Grid.ColumnSpan="2" IsVisible="{Binding Busca.Aberta}">
+      <Border Background="{DynamicResource Veil}" PointerPressed="FecharBusca"/>
+      <Border Width="680" VerticalAlignment="Top" Margin="0,84,0,0" Background="{DynamicResource Surf}" BorderBrush="{DynamicResource Line2}"
+              BorderThickness="1" CornerRadius="14" BoxShadow="0 24 64 0 #8C000000" ClipToBounds="True">
+        <DockPanel DataContext="{Binding Busca}">
+          <Border DockPanel.Dock="Top" BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1" Padding="18,6">
+            <Grid ColumnDefinitions="Auto,*,Auto">
+              <ui:Icone Nome="search" Width="18" Height="18" Margin="0,0,6,0" Foreground="{DynamicResource Text3}"/>
+              <TextBox x:Name="CampoBusca" Grid.Column="1" Text="{Binding Consulta}" PlaceholderText="Buscar ações, loops e telas… (ex.: infra deploy)"
+                       BorderThickness="0" Background="Transparent" FontSize="15" KeyDown="TeclaNaBusca" Padding="6,10"/>
+              <Border Grid.Column="2" Background="{DynamicResource Surf2}" BorderBrush="{DynamicResource Line2}" BorderThickness="1" CornerRadius="5" Padding="6,1" VerticalAlignment="Center">
+                <TextBlock Text="esc" Classes="mono mute" FontSize="11"/>
+              </Border>
+            </Grid>
+          </Border>
+          <Border DockPanel.Dock="Bottom" BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0" Padding="18,9">
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock Text="{Binding Contagem}" Classes="mute"/>
+              <TextBlock Grid.Column="1" Text="↑↓ navegar   ↵ abrir   esc fechar" Classes="mono mute" FontSize="11"/>
+            </Grid>
+          </Border>
+          <ScrollViewer MaxHeight="430" HorizontalScrollBarVisibility="Disabled">
+            <ItemsControl ItemsSource="{Binding Resultados}" Margin="8">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:AcaoVM">
+                  <Button Classes="plano" Command="{Binding $parent[ItemsControl].((vm:BuscaVM)DataContext).EscolherCommand}" CommandParameter="{Binding}"
+                          IsEnabled="{Binding Habilitado}" ToolTip.Tip="{Binding Dica}" ToolTip.ShowOnDisabled="True">
+                    <Border CornerRadius="9" Padding="12,9" Classes="resultado" ui:Tom.Classe="{Binding Selecionada, Converter={x:Static ui:Texto.Sel}}">
+                      <Grid ColumnDefinitions="Auto,*,Auto">
+                        <Border Classes="iconbox" Width="34" Height="34" Margin="0,0,12,0">
+                          <ui:Icone Nome="{Binding Icone}" Width="16" Height="16" HorizontalAlignment="Center"/>
+                        </Border>
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                          <StackPanel Orientation="Horizontal" Spacing="8">
+                            <TextBlock Text="{Binding Nome}" FontWeight="SemiBold" FontSize="14"/>
+                            <Border Classes="tag" ui:Tom.Bg="{Binding SeloTom}" IsVisible="{Binding TemSelo}">
+                              <TextBlock Text="{Binding Selo}" ui:Tom.Fg="{Binding SeloTom}" FontSize="11"/>
+                            </Border>
+                          </StackPanel>
+                          <TextBlock Text="{Binding Descricao}" Classes="sub" FontSize="12.5" TextTrimming="CharacterEllipsis"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                          <ui:Icone Nome="lock" Width="13" Height="13" IsVisible="{Binding !Habilitado}" Foreground="{DynamicResource Text3}"/>
+                          <TextBlock Text="{Binding Grupo}" Classes="mute"/>
+                        </StackPanel>
+                      </Grid>
+                    </Border>
+                  </Button>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </ScrollViewer>
+        </DockPanel>
+      </Border>
+    </Panel>
+  </Grid>
+</Window>

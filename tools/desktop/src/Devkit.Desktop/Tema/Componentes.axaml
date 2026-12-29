@@ -1,0 +1,61 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="using:Devkit.Desktop.Ui">
+  <!-- resultado da busca -->
+  <Style Selector="Border.resultado.sel"><Setter Property="Background" Value="{DynamicResource Sel}"/></Style>
+  <Style Selector="Button.plano:pointerover Border.resultado"><Setter Property="Background" Value="{DynamicResource Hover}"/></Style>
+
+  <!-- grafo -->
+  <Style Selector="Border.colfase.atual">
+    <Setter Property="BorderBrush" Value="{DynamicResource Run}"/>
+  </Style>
+  <Style Selector="Border.no.atual">
+    <Setter Property="Background" Value="{DynamicResource RunBg}"/>
+  </Style>
+
+  <!-- stepper -->
+  <Style Selector="Border.passo.ativo">
+    <Setter Property="Background" Value="{DynamicResource RunBg}"/>
+  </Style>
+
+  <!-- ambientes do deploy -->
+  <Style Selector="Border.amb.sel">
+    <Setter Property="BorderBrush" Value="{DynamicResource Warn}"/>
+    <Setter Property="BorderThickness" Value="2"/>
+  </Style>
+  <Style Selector="Border.amb.sel.run">
+    <Setter Property="BorderBrush" Value="{DynamicResource Run}"/>
+  </Style>
+
+  <!-- pipeline -->
+  <Style Selector="Border.marco.ativo">
+    <Setter Property="BorderBrush" Value="{DynamicResource Run}"/>
+  </Style>
+  <Style Selector="Border.etapapipe.rodando">
+    <Setter Property="Background" Value="{DynamicResource RunBg}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource Run}"/>
+  </Style>
+  <Style Selector="Border.etapapipe.sel">
+    <Setter Property="Background" Value="{DynamicResource Sel}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource Line2}"/>
+  </Style>
+
+  <!-- console -->
+  <Style Selector="Border.linhalog.err">
+    <Setter Property="Background" Value="{DynamicResource ErrBg}"/>
+  </Style>
+  <Style Selector="ListBox.console">
+    <Setter Property="Background" Value="Transparent"/>
+    <Setter Property="Padding" Value="0"/>
+  </Style>
+  <Style Selector="ListBox.console ListBoxItem">
+    <Setter Property="Padding" Value="0"/>
+    <Setter Property="MinHeight" Value="0"/>
+  </Style>
+  <Style Selector="ListBox.console ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Hover}"/>
+  </Style>
+  <Style Selector="ListBox.console ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Sel}"/>
+  </Style>
+</Styles>

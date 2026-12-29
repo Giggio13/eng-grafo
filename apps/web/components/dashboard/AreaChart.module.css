@@ -1,0 +1,19 @@
+/* Mobile first: 240px abaixo de --breakpoint-md (mesma altura do estado vazio do AreaChartCard). */
+.chart {
+  width: 100%;
+  height: calc(var(--space-16) * 3 + var(--space-12));
+}
+
+/* A partir de --breakpoint-md (768px): 280px. */
+@media (min-width: 768px) {
+  .chart {
+    height: calc(var(--space-16) * 4 + var(--space-6));
+  }
+}
+
+/* Rótulos dos eixos (o CSS vence os atributos de apresentação que o recharts põe no SVG). */
+.chart :global(.recharts-cartesian-axis-tick-value) {
+  fill: var(--color-chart-axis);
+  font-family: var(--font-sans);
+  font-size: var(--font-size-xs);
+}

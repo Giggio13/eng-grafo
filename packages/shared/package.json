@@ -1,0 +1,32 @@
+{
+  "name": "@projeto-web/shared",
+  "version": "0.0.0",
+  "private": true,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "lint": "eslint .",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "echo \"@projeto-web/shared: schemas cobertos pelos testes da api e da web\"",
+    "dev": "tsc -p tsconfig.json --watch"
+  },
+  "dependencies": {
+    "zod": "^4.1.12"
+  },
+  "devDependencies": {
+    "@projeto-web/eslint-config": "*",
+    "@projeto-web/tsconfig": "*",
+    "eslint": "^9.39.5",
+    "typescript": "~5.9.3"
+  }
+}

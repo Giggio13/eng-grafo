@@ -1,0 +1,64 @@
+.input {
+  display: block;
+  width: 100%;
+  height: var(--control-height-md);
+  margin: 0;
+  padding: 0 var(--space-4);
+  font-family: var(--font-sans);
+  /* Nunca abaixo de --font-size-md, para o iOS não aplicar zoom. */
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-height-normal);
+  color: var(--color-text);
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border-input);
+  border-radius: var(--radius-md);
+  box-shadow: 0 1px 2px 0 rgba(15, 23, 42, 0.04);
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    border-color var(--duration-fast) var(--ease-standard),
+    box-shadow var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard);
+}
+
+.input::placeholder {
+  color: var(--color-text-subtle);
+  opacity: 1;
+}
+
+.input:hover:not(:disabled) {
+  border-color: var(--color-border-input-hover);
+}
+
+/* Foco: borda na cor primária + anel suave colado ao campo, no lugar do contorno global afastado. */
+.input:focus,
+.input:focus-visible {
+  outline: none;
+  border-color: var(--color-focus-ring);
+  box-shadow: 0 0 0 3px var(--color-focus-ring-soft);
+}
+
+/* Erro: borda em --color-danger, também no hover e no foco (borda e contorno). */
+.input[aria-invalid='true'],
+.input[aria-invalid='true']:hover:not(:disabled) {
+  border-color: var(--color-danger);
+}
+
+.input[aria-invalid='true']:focus,
+.input[aria-invalid='true']:focus-visible {
+  border-color: var(--color-danger);
+  box-shadow: 0 0 0 3px var(--color-danger-ring-soft);
+}
+
+.input[readonly]:not(:disabled) {
+  background-color: var(--color-surface-muted);
+  color: var(--color-text);
+}
+
+.input:disabled {
+  cursor: not-allowed;
+  background-color: var(--color-surface-muted);
+  color: var(--color-text-disabled);
+  border-color: var(--color-border);
+  box-shadow: none;
+}

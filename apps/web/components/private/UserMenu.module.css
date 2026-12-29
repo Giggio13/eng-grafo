@@ -1,0 +1,27 @@
+/* Cabeçalho do menu: Avatar md e, ao lado, "Conectado como" + e-mail. */
+.identity {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.identityText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.email {
+  overflow: hidden;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Região viva do "Saindo…": não ocupa espaço na top bar. */
+.status {
+  position: absolute;
+}

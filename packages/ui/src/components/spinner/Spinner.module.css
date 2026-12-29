@@ -1,0 +1,47 @@
+.status {
+  display: inline-flex;
+  color: var(--color-primary);
+}
+
+.spinner {
+  position: relative;
+  display: inline-block;
+  flex-shrink: 0;
+  border: 2px solid transparent;
+  border-top-color: currentColor;
+  border-radius: var(--radius-full);
+  animation: spin var(--duration-spin) linear infinite;
+}
+
+/* Trilho: círculo completo em currentColor com opacidade 0.25. */
+.spinner::before {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border: 2px solid currentColor;
+  border-radius: inherit;
+  opacity: 0.25;
+}
+
+.sm {
+  width: var(--size-icon-sm);
+  height: var(--size-icon-sm);
+}
+
+.md {
+  width: var(--size-icon-md);
+  height: var(--size-icon-md);
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+/* A rotação comunica o carregamento: com movimento reduzido ela só desacelera. */
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation-duration: calc(var(--duration-spin) * 2);
+  }
+}

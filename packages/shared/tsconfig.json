@@ -1,0 +1,10 @@
+{
+  "extends": "@projeto-web/tsconfig/base.json",
+  "compilerOptions": {
+    "module": "CommonJS",
+    "moduleResolution": "Node10",
+    "rootDir": "src",
+    "outDir": "dist"
+  },
+  "include": ["src"]
+}

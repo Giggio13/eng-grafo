@@ -1,0 +1,227 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Devkit.Desktop.ViewModels"
+             xmlns:ui="using:Devkit.Desktop.Ui"
+             xmlns:v="using:Devkit.Desktop.Views"
+             x:Class="Devkit.Desktop.Views.InicioView"
+             x:DataType="vm:InicioVM">
+  <StackPanel Spacing="34">
+    <!-- título -->
+    <Grid ColumnDefinitions="*,Auto">
+      <StackPanel Spacing="6" VerticalAlignment="Bottom">
+        <TextBlock Text="Início" Classes="h1"/>
+        <TextBlock FontSize="14" Foreground="{DynamicResource Text2}" TextWrapping="Wrap">
+          <Run Text="{Binding Projeto}" FontFamily="{StaticResource Mono}" Foreground="{DynamicResource Text}"/><Run Text="{Binding ResumoLoops}"/><Run Text="{Binding ResumoAguardando}" Foreground="{DynamicResource Wait}" FontWeight="SemiBold"/><Run Text="{Binding ResumoDeploy}" Foreground="{DynamicResource Run}"/>
+        </TextBlock>
+      </StackPanel>
+      <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10" VerticalAlignment="Bottom">
+        <Button Classes="sec" Command="{Binding App.IrCommand}" CommandParameter="deploy" IsEnabled="{Binding TemDeployConfig}"
+                ToolTip.Tip="Configure o deploy em .devkit/config.json" ToolTip.ShowOnDisabled="True">
+          <StackPanel Orientation="Horizontal" Spacing="8"><ui:Icone Nome="deploy" Width="15" Height="15"/><TextBlock Text="Novo deploy" FontSize="14"/></StackPanel>
+        </Button>
+        <Button Classes="prim" Command="{Binding App.IrCommand}" CommandParameter="novo-loop">
+          <StackPanel Orientation="Horizontal" Spacing="8"><ui:Icone Nome="plus" Width="15" Height="15"/><TextBlock Text="Novo loop" FontSize="14"/></StackPanel>
+        </Button>
+      </StackPanel>
+    </Grid>
+
+    <!-- loops -->
+    <StackPanel Spacing="14">
+      <Grid ColumnDefinitions="Auto,Auto,*,Auto">
+        <TextBlock Text="Loops" Classes="h2" VerticalAlignment="Center"/>
+        <Border Grid.Column="1" Classes="tag" Background="{DynamicResource Surf2}" Margin="10,0,0,0">
+          <TextBlock Text="{Binding ContagemAtivos}" Foreground="{DynamicResource Text2}"/>
+        </Border>
+        <Button Grid.Column="3" Classes="ghost" Command="{Binding App.IrCommand}" CommandParameter="loops">
+          <StackPanel Orientation="Horizontal" Spacing="6"><TextBlock Text="Ver todos"/><ui:Icone Nome="arrow-right" Width="14" Height="14"/></StackPanel>
+        </Button>
+      </Grid>
+      <ItemsControl ItemsSource="{Binding Aguardando}">
+        <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="14"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate><DataTemplate x:DataType="vm:CartaoLoopVM"><v:CartaoLoopView/></DataTemplate></ItemsControl.ItemTemplate>
+      </ItemsControl>
+      <ItemsControl ItemsSource="{Binding Ativos}">
+        <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="2" ColumnSpacing="14" RowSpacing="14"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate><DataTemplate x:DataType="vm:CartaoLoopVM"><v:CartaoLoopView/></DataTemplate></ItemsControl.ItemTemplate>
+      </ItemsControl>
+      <Border Classes="card" IsVisible="{Binding SemLoops}">
+        <Grid ColumnDefinitions="Auto,*,Auto">
+          <Border Classes="iconbox" Margin="0,0,14,0"><ui:Icone Nome="loop" Width="17" Height="17" HorizontalAlignment="Center"/></Border>
+          <TextBlock Grid.Column="1" Text="{Binding SemLoopsTexto}" Classes="sub" VerticalAlignment="Center" TextWrapping="Wrap"/>
+          <Button Grid.Column="2" Classes="sec" Content="Novo loop" Command="{Binding App.IrCommand}" CommandParameter="novo-loop"/>
+        </Grid>
+      </Border>
+    </StackPanel>
+
+    <!-- deploy -->
+    <StackPanel Spacing="14">
+      <Grid ColumnDefinitions="*,Auto">
+        <TextBlock Text="Deploy" Classes="h2"/>
+        <Button Grid.Column="1" Classes="ghost" Command="{Binding App.IrCommand}" CommandParameter="deploy" IsEnabled="{Binding TemDeployConfig}">
+          <StackPanel Orientation="Horizontal" Spacing="6"><TextBlock Text="Abrir deploy"/><ui:Icone Nome="arrow-right" Width="14" Height="14"/></StackPanel>
+        </Button>
+      </Grid>
+      <ItemsControl ItemsSource="{Binding Deploys}" IsVisible="{Binding TemDeployConfig}">
+        <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="2" ColumnSpacing="14" RowSpacing="14"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:CartaoDeployVM">
+            <Border Classes="card">
+              <StackPanel Spacing="14">
+                <Grid ColumnDefinitions="Auto,Auto,*,Auto">
+                  <Border Classes="tag" ui:Tom.Bg="{Binding TagTom}"><TextBlock Text="{Binding Nome}" FontWeight="Bold" ui:Tom.Fg="{Binding TagTom}" LetterSpacing="0.6"/></Border>
+                  <TextBlock Grid.Column="1" Text="último deploy" Classes="mute" FontSize="13" Margin="12,0,0,0" VerticalAlignment="Center"/>
+                  <Border Grid.Column="3" Classes="pill" ui:Tom.Bg="{Binding DesfechoTom}" IsVisible="{Binding TemDeploy}">
+                    <StackPanel Orientation="Horizontal" Spacing="5">
+                      <ui:Icone Nome="{Binding DesfechoIcone}" Width="12" Height="12" ui:Tom.Fg="{Binding DesfechoTom}"/>
+                      <TextBlock Text="{Binding Desfecho}" ui:Tom.Fg="{Binding DesfechoTom}" LetterSpacing="0"/>
+                    </StackPanel>
+                  </Border>
+                </Grid>
+                <WrapPanel ItemSpacing="12">
+                  <TextBlock Text="{Binding Commit}" Classes="mono" FontSize="26" FontWeight="SemiBold"/>
+                  <TextBlock Text="{Binding Meta}" Classes="sub" VerticalAlignment="Bottom" Margin="0,0,0,4"/>
+                </WrapPanel>
+                <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding TemDeploy}">
+                  <ui:Icone Nome="branch" Width="13" Height="13"/>
+                  <TextBlock Text="{Binding Branch}" Classes="mono" Foreground="{DynamicResource Text2}" FontSize="12.5"/>
+                </StackPanel>
+                <TextBlock Text="{Binding Mensagem}" ui:Tom.Fg="{Binding MensagemTom}" TextWrapping="Wrap" IsVisible="{Binding Mensagem, Converter={x:Static ui:Conv.NaoVazio}}"/>
+                <Grid ColumnDefinitions="Auto,*,Auto" Margin="0,6,0,0">
+                  <Button Classes="sec" Content="Ver detalhes" Command="{Binding $parent[ItemsControl].((vm:InicioVM)DataContext).App.IrCommand}" CommandParameter="deploy" IsVisible="{Binding TemDeploy}"/>
+                  <TextBlock Grid.Column="1" Text="{Binding Motivo}" Classes="mute" VerticalAlignment="Center" Margin="12,0"/>
+                  <Button Grid.Column="2" Classes="prim" IsEnabled="{Binding !Indisponivel}" Command="{Binding $parent[ItemsControl].((vm:InicioVM)DataContext).App.IrCommand}" CommandParameter="deploy">
+                    <StackPanel Orientation="Horizontal" Spacing="8"><ui:Icone Nome="deploy" Width="14" Height="14"/><TextBlock Text="Novo deploy"/></StackPanel>
+                  </Button>
+                </Grid>
+              </StackPanel>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+      <Border Classes="card" IsVisible="{Binding !TemDeployConfig}">
+        <Grid ColumnDefinitions="Auto,*">
+          <Border Classes="iconbox" Margin="0,0,14,0"><ui:Icone Nome="deploy" Width="17" Height="17" HorizontalAlignment="Center"/></Border>
+          <StackPanel Grid.Column="1" Spacing="3">
+            <TextBlock Text="Deploy não configurado" FontWeight="SemiBold"/>
+            <TextBlock Classes="sub" TextWrapping="Wrap" Text="Descreva os ambientes e os marcos em .devkit/config.json (deploy.ambientes e deploy.marcos) para publicar daqui."/>
+          </StackPanel>
+        </Grid>
+      </Border>
+    </StackPanel>
+
+    <!-- migrações e testes -->
+    <UniformGrid Columns="2" ColumnSpacing="14">
+      <Border Classes="card">
+        <StackPanel Spacing="14">
+          <Grid ColumnDefinitions="Auto,*,Auto">
+            <Border Classes="iconbox" Margin="0,0,12,0"><ui:Icone Nome="database" Width="16" Height="16" HorizontalAlignment="Center"/></Border>
+            <TextBlock Grid.Column="1" Text="{Binding MigracoesTitulo}" Classes="h3" VerticalAlignment="Center"/>
+            <Border Grid.Column="2" Classes="tag" Background="{DynamicResource WarnBg}" IsVisible="{Binding MigracoesSelo, Converter={x:Static ui:Conv.NaoVazio}}">
+              <TextBlock Text="{Binding MigracoesSelo}" Foreground="{DynamicResource Warn}"/>
+            </Border>
+          </Grid>
+          <StackPanel Spacing="10" IsVisible="{Binding TemMigracoes}">
+            <TextBlock IsVisible="{Binding MigracoesResumo, Converter={x:Static ui:Conv.NaoVazio}}">
+              <Run Text="{Binding MigracoesResumo}" FontFamily="{StaticResource Mono}" FontSize="24" FontWeight="SemiBold"/><Run Text="  executadas" Foreground="{DynamicResource Text2}"/>
+            </TextBlock>
+            <ItemsControl ItemsSource="{Binding Migracoes}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:ItemEtiquetaVM">
+                  <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0" Padding="0,9">
+                    <Grid ColumnDefinitions="*,Auto">
+                      <TextBlock Text="{Binding Nome}" Classes="mono" FontSize="12.5" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                      <Border Grid.Column="1" Classes="tag" ui:Tom.Bg="{Binding Tom}" IsVisible="{Binding TemEtiqueta}">
+                        <TextBlock Text="{Binding Etiqueta}" ui:Tom.Fg="{Binding Tom}" FontSize="11"/>
+                      </Border>
+                    </Grid>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+          <TextBlock Classes="sub" TextWrapping="Wrap" IsVisible="{Binding !TemMigracoes}"
+                     Text="Nenhum item de migrações no menu. Adicione um item &quot;migracoes&quot; (com subitens e etiquetas) ao grupo Dados em .devkit/config.json."/>
+        </StackPanel>
+      </Border>
+      <Border Classes="card">
+        <StackPanel Spacing="14">
+          <Grid ColumnDefinitions="Auto,*,Auto">
+            <Border Classes="iconbox" Margin="0,0,12,0"><ui:Icone Nome="flask" Width="16" Height="16" HorizontalAlignment="Center"/></Border>
+            <TextBlock Grid.Column="1" Text="Testes integrados" Classes="h3" VerticalAlignment="Center"/>
+            <Border Grid.Column="2" Classes="pill" ui:Tom.Bg="{Binding TestesSeloTom}" IsVisible="{Binding TestesSelo, Converter={x:Static ui:Conv.NaoVazio}}">
+              <TextBlock Text="{Binding TestesSelo}" ui:Tom.Fg="{Binding TestesSeloTom}" LetterSpacing="0"/>
+            </Border>
+          </Grid>
+          <StackPanel Spacing="12" IsVisible="{Binding TemTestesConfig}">
+            <WrapPanel ItemSpacing="12">
+              <TextBlock Text="{Binding TestesTitulo}" Classes="mono" FontSize="24" FontWeight="SemiBold"/>
+              <TextBlock Text="{Binding TestesMeta}" Classes="sub" VerticalAlignment="Bottom" Margin="0,0,0,4"/>
+            </WrapPanel>
+            <StackPanel Orientation="Horizontal" Spacing="10" IsVisible="{Binding TestesPontos.Count, Converter={x:Static ui:Conv.NaoVazio}}">
+              <TextBlock Text="últimas execuções" Classes="mute" FontSize="13" VerticalAlignment="Center"/>
+              <ItemsControl ItemsSource="{Binding TestesPontos}">
+                <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="4"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="x:String"><Border Width="14" Height="14" CornerRadius="4" ui:Tom.Solido="{Binding}"/></DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+            <ItemsControl ItemsSource="{Binding Testes}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:ExecucaoTestesVM">
+                  <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0" Padding="0,10">
+                    <Grid ColumnDefinitions="56,Auto,*">
+                      <TextBlock Text="{Binding Numero}" Classes="mono mute" FontSize="12.5"/>
+                      <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="5" Width="80">
+                        <ui:Icone Nome="{Binding Icone}" Width="13" Height="13" ui:Tom.Fg="{Binding Tom}"/>
+                        <TextBlock Text="{Binding Rotulo}" ui:Tom.Fg="{Binding Tom}" FontWeight="SemiBold"/>
+                      </StackPanel>
+                      <TextBlock Grid.Column="2" Text="{Binding Meta}" Classes="sub" TextTrimming="CharacterEllipsis"/>
+                    </Grid>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <Button Classes="sec" Command="{Binding App.IrCommand}" CommandParameter="testes">
+              <StackPanel Orientation="Horizontal" Spacing="8"><TextBlock Text="Rodar testes"/><ui:Icone Nome="play" Width="12" Height="12"/></StackPanel>
+            </Button>
+          </StackPanel>
+          <TextBlock Classes="sub" TextWrapping="Wrap" IsVisible="{Binding !TemTestesConfig}"
+                     Text="Configure &quot;testes&quot;: { &quot;comando&quot;: … } em .devkit/config.json para rodar a suíte daqui."/>
+        </StackPanel>
+      </Border>
+    </UniformGrid>
+
+    <!-- ações rápidas -->
+    <StackPanel Spacing="14">
+      <StackPanel Orientation="Horizontal" Spacing="12">
+        <TextBlock Text="Ações rápidas" Classes="h2"/>
+        <TextBlock Text="tudo o que a ferramenta faz, a um clique" Classes="sub" VerticalAlignment="Bottom" Margin="0,0,0,1"/>
+      </StackPanel>
+      <ItemsControl ItemsSource="{Binding AcoesRapidas}">
+        <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="4" ColumnSpacing="12" RowSpacing="12"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:AcaoVM">
+            <Button Classes="plano" Command="{Binding EscolherCommand}" IsEnabled="{Binding Habilitado}" ToolTip.Tip="{Binding Dica}" ToolTip.ShowOnDisabled="True">
+              <Border Classes="card" Padding="16,14">
+                <Grid ColumnDefinitions="Auto,*,Auto">
+                  <Border Classes="iconbox" Margin="0,0,12,0"><ui:Icone Nome="{Binding Icone}" Width="16" Height="16" HorizontalAlignment="Center"/></Border>
+                  <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal" Spacing="7">
+                      <TextBlock Text="{Binding Nome}" FontWeight="SemiBold" FontSize="14" TextTrimming="CharacterEllipsis"/>
+                      <Border Classes="tag" ui:Tom.Bg="{Binding SeloTom}" IsVisible="{Binding TemSelo}" Padding="5,0">
+                        <TextBlock Text="{Binding Selo}" ui:Tom.Fg="{Binding SeloTom}" FontSize="10.5"/>
+                      </Border>
+                    </StackPanel>
+                    <TextBlock Text="{Binding Descricao}" Classes="sub" FontSize="12.5" TextTrimming="CharacterEllipsis"/>
+                  </StackPanel>
+                  <ui:Icone Grid.Column="2" Nome="lock" Width="13" Height="13" IsVisible="{Binding !Habilitado}" Margin="6,0,0,0"/>
+                </Grid>
+              </Border>
+            </Button>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </StackPanel>
+  </StackPanel>
+</UserControl>

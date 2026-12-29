@@ -1,0 +1,120 @@
+{
+  "testes": {
+    "comando": "node -e \"console.log('12 testes · 12 ok')\"",
+    "pasta": "."
+  },
+  "deploy": {
+    "ambientes": [
+      {
+        "id": "homologacao",
+        "nome": "homologação",
+        "confirmacao": "simnao"
+      },
+      {
+        "id": "producao",
+        "nome": "produção",
+        "confirmacao": "codigo",
+        "exigeBranch": "main"
+      }
+    ],
+    "marcos": [
+      {
+        "id": "preparacao",
+        "nome": "Preparação",
+        "etapas": [
+          {
+            "id": "versao",
+            "nome": "Versão",
+            "comando": "echo \"versão conferida para {ambiente}\"; sleep 1"
+          },
+          {
+            "id": "conferencia",
+            "nome": "Conferência",
+            "comando": "git status --short | head -5; sleep 1"
+          }
+        ]
+      },
+      {
+        "id": "builds",
+        "nome": "Builds",
+        "paralelo": true,
+        "etapas": [
+          {
+            "id": "web",
+            "nome": "web",
+            "comando": "for i in 1 2 3; do echo \"web: compilando $i/3\"; sleep 1; done"
+          },
+          {
+            "id": "admin",
+            "nome": "admin",
+            "comando": "for i in 1 2; do echo \"admin: compilando $i/2\"; sleep 1; done"
+          }
+        ]
+      },
+      {
+        "id": "testes",
+        "nome": "Testes",
+        "etapas": [
+          {
+            "id": "testes",
+            "nome": "Testes",
+            "comando": "echo \"warning: 1 teste lento\"; sleep 2; echo \"ok\""
+          }
+        ]
+      },
+      {
+        "id": "publicacao",
+        "nome": "Publicação",
+        "etapas": [
+          {
+            "id": "publicar",
+            "nome": "Publicar",
+            "comando": "sleep 1; echo publicado"
+          }
+        ]
+      }
+    ]
+  },
+  "menu": [
+    {
+      "grupo": "Dados",
+      "itens": [
+        {
+          "id": "migracoes",
+          "nome": "migrações",
+          "descricao": "Migrações e ajustes de dados por ambiente",
+          "palavras": [
+            "banco",
+            "db"
+          ],
+          "etiqueta": {
+            "texto": "1 pendente",
+            "cor": "yellow"
+          },
+          "itens": [
+            {
+              "id": "mig-001",
+              "nome": "001 categorias",
+              "descricao": "Cria as categorias padrão",
+              "comando": "echo \"001 já executada\"",
+              "etiqueta": {
+                "texto": "✔ executado",
+                "cor": "green"
+              }
+            },
+            {
+              "id": "mig-002",
+              "nome": "002 saldo inicial",
+              "descricao": "Recalcula o saldo inicial das contas",
+              "comando": "for i in 1 2 3; do echo \"recalculando lote $i/3\"; sleep 1; done",
+              "etiqueta": {
+                "texto": "pendente: produção",
+                "cor": "yellow"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

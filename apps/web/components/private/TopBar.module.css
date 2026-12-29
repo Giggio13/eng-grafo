@@ -1,0 +1,41 @@
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-sticky);
+  box-sizing: border-box;
+  height: var(--layout-topbar-height);
+  /* Translúcida: o conteúdo passa por baixo desfocado ao rolar. */
+  background-color: rgba(255, 255, 255, 0.82);
+  -webkit-backdrop-filter: saturate(180%) blur(12px);
+  backdrop-filter: saturate(180%) blur(12px);
+  border-bottom: 1px solid var(--color-border);
+  box-shadow: var(--shadow-sm);
+}
+
+/* Sempre a mesma altura, sem quebra de linha. */
+.content {
+  box-sizing: border-box;
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  width: 100%;
+  max-width: var(--layout-max-width);
+  height: 100%;
+  margin: 0 auto;
+  padding: 0 var(--layout-gutter-mobile);
+}
+
+.nav {
+  margin-left: var(--space-8);
+}
+
+.menu {
+  margin-left: auto;
+}
+
+/* A partir de --breakpoint-md (768px), margem lateral do desktop. */
+@media (min-width: 768px) {
+  .content {
+    padding: 0 var(--layout-gutter-desktop);
+  }
+}

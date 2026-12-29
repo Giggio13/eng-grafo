@@ -1,0 +1,15 @@
+/* Contêiner centralizado dos blocos da landing. */
+.container {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: var(--layout-max-width);
+  margin: 0 auto;
+  padding: 0 var(--layout-gutter-mobile);
+}
+
+/* A partir de --breakpoint-md (768px), margem lateral do desktop. */
+@media (min-width: 768px) {
+  .container {
+    padding: 0 var(--layout-gutter-desktop);
+  }
+}

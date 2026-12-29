@@ -1,0 +1,43 @@
+.section {
+  padding: 0 0 var(--space-10);
+}
+
+/* Faixa clara com o brilho da marca; empilhada no mobile, em linha a partir de 768px. */
+.band {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-6);
+  padding: var(--space-8) var(--space-6);
+  background-color: var(--color-surface);
+  background-image: var(--gradient-auth);
+  border: 1px solid var(--color-primary-100);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.title {
+  margin: 0;
+}
+
+.text {
+  margin: var(--space-2) 0 0;
+  color: var(--color-text-muted);
+}
+
+@media (min-width: 768px) {
+  .section {
+    padding-bottom: var(--space-16);
+  }
+
+  .band {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--space-10);
+  }
+
+  .action {
+    flex-shrink: 0;
+  }
+}

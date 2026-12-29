@@ -1,0 +1,1955 @@
+{
+  "formato": 1,
+  "nome": "projeto-web-com-auth",
+  "titulo": "Boilerplate web com autenticação (Turborepo + Next.js + NestJS/CQRS)",
+  "criadoEm": "2026-10-27T16:29:47.531Z",
+  "status": "concluido",
+  "origem": "objetivo",
+  "objetivo": "Objetivo\nCriar o boilerplate de uma aplicação web genérica, sem domínio de negócio definido, que sirva como estrutura inicial reutilizável: monorepo com frontend, backend, autenticação e área administrativa. O visual é definido no Claude Design e implementado via handoff para o Claude Code.\n\nStack e arquitetura\n\nMonorepo com Turborepo\napps/web: Next.js (App Router) na porta 3000\napps/api: NestJS na porta 4000, com CQRS habilitado (@nestjs/cqrs — commands, queries, handlers e events)\nComunicação web ↔ api via HTTP\nPacotes compartilhados (tipos/DTOs, configs de ESLint e TypeScript)\n\nEtapa 1 — Claude Design (visual)\nCriar um design system simples e neutro (cores, tipografia, componentes base) e, a partir dele, as telas:\n\nLanding page simples\nLogin e registro\nLayout da área privada com top bar e dropdown de usuário (opção Sair)\nPágina de perfil (editar e-mail e trocar senha)\nDashboard mockado com componentes visuais genéricos (cards de métricas, gráfico, tabela, lista de atividades)\n\nAo final, gerar o bundle de handoff para o Claude Code.\n\nEtapa 2 — Claude Code (implementação)\nA partir do bundle, construir o monorepo com:\n\nÁrea pública (sem autenticação)\n\nHomepage / landing page\nPágina de login\nPágina de registro\n\nÁrea privada (protegida, integrada ao login)\n\nLayout com top bar e menu de usuário com “Sair”\nPerfil: editar e-mail e trocar senha\nDashboard mockado\n\nBackend (NestJS + CQRS)\n\nAuth: registro, login, sessão e logout\nUsuário: obter perfil, atualizar e-mail, alterar senha\nCada operação modelada como command ou query com seu handler\n\nEntregável esperado\nAntes de escrever código, planejar um loop iterativo de construção, com fases ordenadas, escopo claro e critério de “pronto” em cada uma. Sugestão:\n\nDesign system e telas no Claude Design → handoff\nScaffold do monorepo (Turborepo, apps, pacotes, scripts, portas)\nAPI: módulo de auth e usuário com CQRS\nWeb: área pública fiel ao design\nWeb: área protegida com guard de rota e top bar\nPerfil ponta a ponta\nDashboard mockado\nIntegração final, variáveis de ambiente e README\n\nRestrições\n\nGenérico e simples; nada de regras de negócio\nFidelidade ao design gerado no Claude Design\nCódigo organizado para servir de base para projetos futuros",
+  "config": {
+    "modelo": "",
+    "escopo": [
+      "apps",
+      "packages",
+      "design",
+      "package.json",
+      "package-lock.json",
+      "turbo.json",
+      "README.md",
+      ".gitignore",
+      ".prettierrc.json",
+      ".prettierignore"
+    ],
+    "prefixoCommit": "feat(projeto-web)",
+    "verificacoes": [
+      {
+        "id": "tipos",
+        "rotulo": "Tipos",
+        "comando": "npm run typecheck",
+        "pasta": "."
+      },
+      {
+        "id": "lint",
+        "rotulo": "Lint",
+        "comando": "npm run lint",
+        "pasta": "."
+      },
+      {
+        "id": "testes",
+        "rotulo": "Testes",
+        "comando": "npm run test",
+        "pasta": "."
+      },
+      {
+        "id": "build",
+        "rotulo": "Build",
+        "comando": "npm run build",
+        "pasta": "."
+      }
+    ],
+    "regras": "## Ponto de partida\n\n- A raiz do repositório é o monorepo da aplicação web (`apps/`, `packages/`, `design/`, `package.json`, `turbo.json`). O **devkit** fica em `tools/` (`cli/` em Ink e `desktop/` em .NET/Avalonia).\n- **Não toque** em `tools/` nem em `.devkit/`.\n- Ainda não existe bundle de handoff do Claude Design no repositório. O loop roda sem pessoas, então ele não consegue operar o Claude Design. Regra de fidelidade:\n  - se existir `design/handoff/` (bundle exportado pelo Claude Design), ele é a **fonte da verdade** visual e manda sobre qualquer decisão anterior;\n  - se não existir, a etapa 1 produz em `design/` uma referência equivalente (tokens + especificação de cada tela), e as etapas seguintes seguem essa referência à risca.\n\n## Arquitetura\n\n- **Gerenciador:** npm workspaces (o mesmo padrão dos projetos irmãos) + Turborepo. Workspaces: `apps/*` e `packages/*`.\n- **`apps/web`**: Next.js (App Router, TypeScript, React Server Components quando couber), porta **3000**. Rotas públicas no grupo `app/(publico)` (`/`, `/login`, `/registro`); rotas privadas no grupo `app/(privado)` (`/dashboard`, `/perfil`), protegidas por `middleware.ts` e checagem de sessão no layout.\n- **`apps/api`**: NestJS, porta **4000**, prefixo global `/api`, com `@nestjs/cqrs`. Organização por módulo (`auth`, `usuario`), cada um com `commands/`, `queries/`, `events/`, `handlers` junto do command/query, `controllers` finos que só despacham para `CommandBus`/`QueryBus`. Toda operação vira command (escrita) ou query (leitura) com o seu handler; efeitos colaterais (log de registro, troca de senha) vão em events.\n- **Pacotes compartilhados:**\n  - `packages/tsconfig`: configs base (`base`, `nextjs`, `nestjs`);\n  - `packages/eslint-config`: flat config do ESLint para Next e Nest;\n  - `packages/shared`: tipos e DTOs de contrato web ↔ api (requisição e resposta), validados com **zod**; a api usa os mesmos schemas;\n  - `packages/ui`: design system (tokens em CSS variables + componentes base React), consumido pelo web.\n- **Comunicação:** HTTP/JSON. A web chama a api por um cliente único (`apps/web/lib/api`) que lê `NEXT_PUBLIC_API_URL`. CORS na api liberado só para a origem da web, com credentials.\n- **Autenticação:** senha com hash (bcrypt), sessão por **JWT em cookie httpOnly** (`SameSite=Lax`, `Secure` em produção). O logout limpa o cookie. Um guard do Nest protege as rotas de usuário.\n- **Persistência:** Prisma com **SQLite** (`apps/api/prisma`), para o boilerplate rodar sem infraestrutura externa. O modelo `User` tem só id, email (único), passwordHash e as datas de criação e atualização.\n\n## Pacotes permitidos\n\nturbo, typescript, next, react, react-dom, @nestjs/* (core, common, platform-express, cqrs, config, jwt, testing), prisma/@prisma/client, bcryptjs, cookie-parser, zod, recharts (gráfico do dashboard), eslint e plugins oficiais (typescript-eslint, eslint-config-next), prettier, vitest e @testing-library/react (web), jest/ts-jest + supertest (api, padrão Nest). Estilo: CSS Modules + CSS variables do `packages/ui` (sem Tailwind e sem kit de componentes de terceiros, para ficar fiel ao design). Qualquer outro pacote precisa de justificativa na proposta da spec.\n\n## Convenções\n\n- Código e identificadores em inglês; textos da interface e README em português.\n- Scripts em todo workspace: `build`, `lint`, `typecheck`, `test`, `dev`. O `turbo.json` orquestra esses scripts. Da raiz do repositório, `npm run build|lint|typecheck|test` precisa passar ao fim de **toda** etapa a partir da etapa 2.\n- Cada handler de command/query da api ganha teste unitário; cada fluxo HTTP de auth ganha teste e2e com supertest.\n- Nada de regra de negócio: o dashboard usa dados mockados de `apps/web/lib/mocks`.\n- Segredos só via `.env` (nunca commitados); cada app tem um `.env.example`.",
+    "foraDoEscopo": "- Operar o **Claude Design** em si e exportar o bundle de handoff: isso é trabalho humano fora do loop. O loop só **consome** o bundle, se ele for colocado em `design/handoff/`.\n- Qualquer regra de negócio ou domínio específico; dados reais no dashboard.\n- Recuperação de senha por e-mail, verificação de e-mail, login social/OAuth, 2FA, papéis e permissões (RBAC), multi-tenant.\n- Envio de e-mails, upload de arquivos e avatar, internacionalização, tema escuro (a menos que o design o defina).\n- Banco de produção (Postgres etc.), Docker, CI/CD e deploy.\n- Testes e2e de navegador (Playwright/Cypress).\n- Alterações em `tools/` e `.devkit/`.",
+    "antecipar": true,
+    "limites": {}
+  },
+  "fases": [
+    {
+      "nome": "Fundamentos: design e monorepo",
+      "etapas": [
+        {
+          "numero": 1,
+          "titulo": "Design system e telas de referência",
+          "assunto": "design-system-referencia",
+          "descricao": "Cria `design/`: se houver `design/handoff/` do Claude Design, extrai dele os tokens (cores, tipografia, espaçamento, raios, sombras) e o inventário de telas; se não houver, define um design system neutro e simples e especifica, em markdown, cada tela (landing, login, registro, layout privado com top bar e dropdown, perfil e dashboard com cards de métricas, gráfico, tabela e atividades). Nenhum código de app nesta etapa; o resultado é a referência visual das etapas seguintes.",
+          "spec": "01-design-system-referencia",
+          "specPronta": false,
+          "status": "entregue",
+          "commit": "",
+          "duracaoMs": 804790,
+          "custo": 4.3842,
+          "entregueEm": "2026-10-27T16:44:38.692Z",
+          "iteracao": 1,
+          "passos": [
+            {
+              "id": "propor",
+              "situacao": "ok",
+              "duracaoMs": 85640,
+              "custo": 0.5891,
+              "tentativas": 1,
+              "detalhe": "23 tarefas"
+            },
+            {
+              "id": "partida",
+              "situacao": "pulado",
+              "duracaoMs": 2,
+              "custo": 0,
+              "tentativas": 1,
+              "detalhe": "sem verificações"
+            },
+            {
+              "id": "commitProposta",
+              "situacao": "pulado",
+              "duracaoMs": 1,
+              "custo": 0,
+              "tentativas": 1,
+              "detalhe": "sem git"
+            },
+            {
+              "id": "aplicar",
+              "situacao": "ok",
+              "duracaoMs": 719143,
+              "custo": 3.7951,
+              "tentativas": 1,
+              "detalhe": "23/23 tarefas"
+            },
+            {
+              "id": "verificar",
+              "situacao": "pulado",
+              "duracaoMs": 0,
+              "custo": 0,
+              "tentativas": 1,
+              "detalhe": "sem verificações"
+            },
+            {
+              "id": "arquivar",
+              "situacao": "ok",
+              "duracaoMs": 0,
+              "custo": 0,
+              "tentativas": 1,
+              "detalhe": ".devkit/loops/projeto-web-com-auth/specs/arquivo/01-design-system-referencia"
+            },
+            {
+              "id": "commitEntrega",
+              "situacao": "pulado",
+              "duracaoMs": 4,
+              "custo": 0,
+              "tentativas": 1,
+              "detalhe": "sem git"
+            }
+          ],
+          "sessoes": [
+            {
+              "rotulo": "propor-01",
+              "passo": "propor",
+              "tentativa": 1,
+              "ok": true,
+              "custo": 0.5891054,
+              "turnos": 8,
+              "duracaoMs": 85676,
+              "inicio": 1793118673895,
+              "fim": 1793118759521,
+              "erro": ""
+            },
+            {
+              "rotulo": "antecipar-02",
+              "passo": "antecipar",
+              "tentativa": 1,
+              "ok": true,
+              "custo": 0.5617866,
+              "turnos": 7,
+              "duracaoMs": 85049,
+              "inicio": 1793118759541,
+              "fim": 1793118844591,
+              "erro": ""
+            },
+            {
+              "rotulo": "aplicar-01-1",
+              "passo": "aplicar",
+              "tentativa": 1,
+              "ok": true,
+              "custo": 0.7479994,
+              "turnos": 7,
+              "duracaoMs": 133874,
+              "inicio": 1793118759541,
+              "fim": 1793118893416,
+              "erro": ""
+            },
+            {
+              "rotulo": "aplicar-01-2",
+              "passo": "aplicar",
+              "tentativa": 1,
+              "ok": true,
+              "custo": 1.5645159999999998,
+              "turnos": 13,
+              "duracaoMs": 329395,
+              "inicio": 1793118893419,
+              "fim": 1793119222815,
+              "erro": ""
+            },
+            {
+              "rotulo": "aplicar-01-3",
+              "passo": "aplicar",
+              "tentativa": 1,
+              "ok": true,
+              "custo": 1.482643,
+              "turnos": 15,
+              "duracaoMs": 255856,
+              "inicio": 1793119222820,
+              "fim": 1793119478676,
+              "erro": ""
+            }
+          ]
+        },
+        {
+          "numero": 2,
+          "titulo": "Scaffold do monorepo Turborepo",
+          "assunto": "scaffold-monorepo",
+          "descricao": "Cria `` com npm workspaces, `turbo.json` e os pacotes `tsconfig`, `eslint-config` e `shared` (vazio, só a estrutura). Inclui `apps/web` (Next.js App Router, porta 3000, página placeholder) e `apps/api` (NestJS, porta 4000, prefixo `/api`, rota `GET /api/health`). Todo workspace com scripts build/lint/typecheck/test/dev; `npm run build|lint|typecheck|test` passa da raiz do monorepo e há um teste mínimo em cada app.",
+          "spec": "02-scaffold-monorepo",
+          "specPronta": false,
+          "status": "entregue",
+          "commit": "",
+          "duracaoMs": 321718,
+          "custo": 2.6497,
+          "entregueEm": "2026-10-27T16:50:00.431Z",
+          "iteracao": 2,
+          "passos": [
+            {
+              "id": "propor",
+              "situacao": "ok",
+              "duracaoMs": 40333,
+              "custo": 0.3458,
+              "tentativas": 1,
+              "detalhe": "18 tarefas"
+            },
+            {
+              "id": "partida",
+              "situacao": "pulado",
+              "duracaoMs": 0,
+              "custo": 0,
+              "tentativas": 1,
+              "detalhe": "sem verificações"
+            },
+            {
+              "id": "commitProposta",
+              "situacao": "pulado",
+              "duracaoMs": 0,
+              "custo": 0,
+              "tentativas": 1,
+              "detalhe": "sem git"
+            },
+            {
+              "id": "aplicar",
+              "situacao": "ok",
+              "duracaoMs": 281384,
+              "custo": 2.3039,
+              "tentativas": 1,
+              "detalhe": "18/18 tarefas"
+            },
+            {
+              "id": "verificar",
+              "situacao": "pulado",
+              "duracaoMs": 0,
+              "custo": 0,
+              "tentativas": 1,
+              "detalhe": "sem verificações"
+            },
+            {
+              "id": "arquivar",
+              "situacao": "ok",
+              "duracaoMs": 0,
+              "custo": 0,
+              "tentativas": 1,
+              "detalhe": ".devkit/loops/projeto-web-com-auth/specs/arquivo/02-scaffold-monorepo"
+            },
+            {
+              "id": "commitEntrega",
+              "situacao": "pulado",
+              "duracaoMs": 1,
+              "custo": 0,
+              "tentativas": 1,
+              "detalhe": "sem git"
+            }
+          ],
+          "sessoes": [
+            {
+              "rotulo": "propor-02",
+              "passo": "propor",
+              "tentativa": 1,
+              "ok": true,
+              "custo": 0.345814,
+              "turnos": 7,
+              "duracaoMs": 40327,
+              "inicio": 1793119478699,
+              "fim": 1793119519027,
+              "erro": ""
+            },
+            {
+              "rotulo": "aplicar-02-1",
+              "passo": "aplicar",
+              "tentativa": 1,
+              "ok": true,
+              "custo": 0.5304215999999999,
+              "turnos": 10,
+              "duracaoMs": 89822,
+              "inicio": 1793119519042,
+              "fim": 1793119608865,
+              "erro": ""
+            },
+            {
+              "rotulo": "antecipar-03",
+              "passo": "antecipar",
+              "tentativa": 1,
+              "ok": true,
+              "custo": 0.898551,
+              "turnos": 12,
+              "duracaoMs": 115157,
+              "inicio": 1793119519042,
+              "fim": 1793119634199,
+              "erro": ""
+            },
+            {
+              "rotulo": "aplicar-02-2",
+              "passo": "aplicar",
+              "tentativa": 1,
+              "ok": true,
+              "custo": 0.5500292,
+              "turnos": 11,
+              "duracaoMs": 89681,
+              "inicio": 1793119608869,
+              "fim": 1793119698551,
+              "erro": ""
+            },
+            {
+              "rotulo": "aplicar-02-3",
+              "passo": "aplicar",
+              "tentativa": 1,
+              "ok": true,
+              "custo": 0.3574484,
+              "turnos": 5,
+              "duracaoMs": 33181,
+              "inicio": 1793119698558,
+              "fim": 1793119731739,
+              "erro": ""
+            },
+            {
+              "rotulo": "aplicar-02-4",
+              "passo": "aplicar",
+              "tentativa": 1,
+              "ok": true,
+              "custo": 0.2857102,
+              "turnos": 4,
+              "duracaoMs": 19400,
+              "inicio": 1793119731743,
+              "fim": 1793119751143,
+              "erro": ""
+            },
+            {
+              "rotulo": "aplicar-02-5",
+              "passo": "aplicar",
+              "tentativa": 1,
+              "ok": true,
+              "custo": 0.274568,
+              "turnos": 4,
+              "duracaoMs": 18876,
+              "inicio": 1793119751147,
+              "fim": 1793119770024,
+              "erro": ""
+            },
+            {
+              "rotulo": "aplicar-02-6",
+              "passo": "aplicar",
+              "tentativa": 1,
+              "ok": true,
+              "custo": 0.305758,
+              "turnos": 4,
+              "duracaoMs": 30393,
+              "inicio": 1793119770027,
+              "fim": 1793119800420,
+              "erro": ""
+            }
+          ]
+        },
+        {
+          "numero": 3,
+          "titulo": "Pacote UI com componentes base",
+          "assunto": "pacote-ui-base",
+          "descricao": "Cria `packages/ui` com os tokens da referência em CSS variables e os componentes base em React + CSS Modules: Button, Input, Label/FormField, Card, Avatar, Dropdown/Menu, Alert, Spinner e Table. Fiel aos tokens de `design/`. O web importa os estilos globais e usa um componente na página placeholder. Testes de renderização com vitest.",
+          "spec": "03-pacote-ui-base",
+          "specPronta": false,
+          "status": "entregue",
+          "commit": "",
+          "duracaoMs": 649077,
+          "custo": 4.4297,
+          "entregueEm": "2026-10-27T17:00:49.528Z",
+          "iteracao": 3,
+          "passos": [
+            {
+              "id": "propor",
+              "situacao": "ok",
+              "duracaoMs": 47359,
+              "custo": 0.5121,
+              "tentativas": 1,
+              "detalhe": "24 tarefas"
+            },
+            {
+              "id": "partida",
+              "situacao": "pulado",
+              "duracaoMs": 0,
+              "custo": 0,
+              "tentativas": 1,
+              "detalhe": "sem verificações"
+            },
+            {
+              "id": "commitProposta",
+              "situacao": "pulado",
+              "duracaoMs": 0,
+              "custo": 0,
+              "tentativas": 1,
+              "detalhe": "sem git"
+            },
+            {
+              "id": "aplicar",
+              "situacao": "ok",
+              "duracaoMs": 601717,
+              "custo": 3.9176,
+              "tentativas": 1,
+              "detalhe": "24/24 tarefas"
+            },
+            {
+              "id": "verificar",
+              "situacao": "pulado",
+              "duracaoMs": 0,
+              "custo": 0,
+              "tentativas": 1,
+              "detalhe": "sem verificações"
+            },
+            {
+              "id": "arquivar",
+              "situacao": "ok",
+              "duracaoMs": 0,
+              "custo": 0,
+              "tentativas": 1,
+              "detalhe": ".devkit/loops/projeto-web-com-auth/specs/arquivo/03-pacote-ui-base"
+            },
+            {
+              "id": "commitEntrega",
+              "situacao": "pulado",
+              "duracaoMs": 1,
+              "custo": 0,
+              "tentativas": 1,
+              "detalhe": "sem git"
+            }
+          ],
+          "sessoes": [
+            {
+              "rotulo": "propor-03",
+              "passo": "propor",
+              "tentativa": 1,
+              "ok": true,
+              "custo": 0.5121244,
+              "turnos": 9,
+              "duracaoMs": 47355,
+              "inicio": 1793119800436,
+              "fim": 1793119847792,
+              "erro": ""
+            },
+            {
+              "rotulo": "antecipar-04",
+              "passo": "antecipar",
+              "tentativa": 1,
+              "ok": true,
+              "custo": 0.6371072,
+              "turnos": 10,
+              "duracaoMs": 117975,
+              "inicio": 1793119847801,
+              "fim": 1793119965776,
+              "erro": ""
+            },
+            {
+              "rotulo": "aplicar-03-1",
+              "passo": "aplicar",
+              "tentativa": 1,
+              "ok": true,
+              "custo": 1.0002458,
+              "turnos": 21,
+              "duracaoMs": 135468,
+              "inicio": 1793119847801,
+              "fim": 1793119983270,
+              "erro": ""
+            },
+            {
+              "rotulo": "aplicar-03-2",
+              "passo": "aplicar",
+              "tentativa": 1,
+              "ok": true,
+              "custo": 1.7059989999999996,
+              "turnos": 21,
+              "duracaoMs": 307436,
+              "inicio": 1793119983274,
+              "fim": 1793120290731,
+              "erro": ""
+            },
+            {
+              "rotulo": "aplicar-03-3",
+              "passo": "aplicar",
+              "tentativa": 1,
+              "ok": true,
+              "custo": 1.2114048,
+              "turnos": 25,
+              "duracaoMs": 158772,
+              "inicio": 1793120290740,
+              "fim": 1793120449514,
+              "erro": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "nome": "API: autenticação e usuário com CQRS",
+      "etapas": [
+        {
+          "numero": 4,
+          "titulo": "Infraestrutura CQRS e persistência",
+          "assunto": "api-infra-cqrs",
+          "descricao": "Configura no `apps/api` o `CqrsModule`, o `@nestjs/config` com validação de env (porta, JWT_SECRET, DATABASE_URL, WEB_ORIGIN), o Prisma com SQLite e o modelo `User`, mais o `PrismaService`, o ValidationPipe com schemas zod do `packages/shared`, CORS com credentials e o cookie-parser. Cria o módulo `usuario` vazio com o repositório de usuário. Sem endpoints de negócio ainda.",
+          "spec": "04-api-infra-cqrs",
+          "specPronta": false,
+          "status": "entregue",
+          "commit": "",
+          "duracaoMs": 260031,
+          "custo": 2.0942,
+          "entregueEm": "2026-10-27T17:05:09.577Z",
+          "iteracao": 4,
+          "passos": [
+            {
+              "id": "propor",
+              "situacao": "ok",
+              "duracaoMs": 55569,
+              "custo": 0.4335,
+              "tentativas": 1,
+              "detalhe": "19 tarefas"
+            },
+            {
+              "id": "partida",
+              "situacao": "pulado",
+              "duracaoMs": 0,
+              "custo": 0,
+              "tentativas": 1,
+              "detalhe": "sem verificações"
+            },
+            {
+              "id": "commitProposta",
+              "situacao": "pulado",
+              "duracaoMs": 0,
+              "custo": 0,
+              "tentativas": 1,
+              "detalhe": "sem git"
+            },
+            {
+              "id": "aplicar",
+              "situacao": "ok",
+              "duracaoMs": 204461,
+              "custo": 1.6607,
+              "tentativas": 1,
+              "detalhe": "19/19 tarefas"
+            },
+            {
+              "id": "verificar",
+              "situacao": "pulado",
+              "duracaoMs": 0,
+              "custo": 0,
+              "tentativas": 1,
+              "detalhe": "sem verificações"
+            },
+            {
+              "id": "arquivar",
+              "situacao": "ok",
+              "duracaoMs": 0,
+              "custo": 0,
+              "tentativas": 1,
+              "detalhe": ".devkit/loops/projeto-web-com-auth/specs/arquivo/04-api-infra-cqrs"
+            },
+            {
+              "id": "commitEntrega",
+              "situacao": "pulado",
+              "duracaoMs": 1,
+              "custo": 0,
+              "tentativas": 1,
+              "detalhe": "sem git"
+            }
+          ],
+          "sessoes": [
+            {
+              "rotulo": "propor-04",
+              "passo": "propor",
+              "tentativa": 1,
+              "ok": true,
+              "custo": 0.43351639999999997,
+              "turnos": 8,
+              "duracaoMs": 55558,
+              "inicio": 1793120449533,
+              "fim": 1793120505091,
+              "erro": ""
+            },
+            {
+              "rotulo": "aplicar-04-1",
+              "passo": "aplicar",
+              "tentativa": 1,
+              "ok": true,
+              "custo": 0.4689316,
+              "turnos": 8,
+              "duracaoMs": 53100,
+              "inicio": 1793120505107,
+              "fim": 1793120558208,
+              "erro": ""
+            },
+            {
+              "rotulo": "antecipar-05",
+              "passo": "antecipar",
+              "tentativa": 1,
+              "ok": true,
+              "custo": 0.6292120000000001,
+              "turnos": 6,
+              "duracaoMs": 97561,
+              "inicio": 1793120505107,
+              "fim": 1793120602669,
+              "erro": ""
+            },
+            {
+              "rotulo": "aplicar-04-2",
+              "passo": "aplicar",
+              "tentativa": 1,
+              "ok": true,
+              "custo": 0.7821165999999999,
+              "turnos": 15,
+              "duracaoMs": 110972,
+              "inicio": 1793120558213,
+              "fim": 1793120669186,
+              "erro": ""
+            },
+            {
+              "rotulo": "aplicar-04-3",
+              "passo": "aplicar",
+              "tentativa": 1,
+              "ok": true,
+              "custo": 0.4097292,
+              "turnos": 9,
+              "duracaoMs": 40371,
+              "inicio": 1793120669192,
+              "fim": 1793120709564,
+              "erro": ""
+            }
+          ]
+        },
+        {
+          "numero": 5,
+          "titulo": "Registro e login",
+          "assunto": "api-registro-login",
+          "descricao": "Módulo `auth`: `RegisterUserCommand` (cria o usuário com hash bcrypt, e-mail único, publica `UserRegisteredEvent` com handler de log) e `LoginCommand` (valida as credenciais e emite o JWT). `POST /api/auth/register` e `POST /api/auth/login` gravam o cookie httpOnly. DTOs no `packages/shared`. Testes unitários dos handlers e e2e com supertest (sucesso, e-mail duplicado, senha errada).",
+          "spec": "05-api-registro-login",
+          "specPronta": false,
+          "status": "entregue",
+          "commit": "",
+          "duracaoMs": 368559,
+          "custo": 2.6662,
+          "entregueEm": "2026-10-27T17:11:18.156Z",
+          "iteracao": 5,
+          "passos": [
+            {
+              "id": "propor",
+              "situacao": "ok",
+              "duracaoMs": 50312,
+              "custo": 0.5622,
+              "tentativas": 1,
+              "detalhe": "19 tarefas"
+            },
+            {
+              "id": "partida",
+              "situacao": "pulado",
+              "duracaoMs": 0,
+              "custo": 0,
+              "tentativas": 1,
+              "detalhe": "sem verificações"
+            },
+            {
+              "id": "commitProposta",
+              "situacao": "pulado",
+              "duracaoMs": 0,
+              "custo": 0,
+              "tentativas": 1,
+              "detalhe": "sem git"
+            },
+            {
+              "id": "aplicar",
+              "situacao": "ok",
+              "duracaoMs": 318247,
+              "custo": 2.104,
+              "tentativas": 1,
+              "detalhe": "19/19 tarefas"
+            },
+            {
+              "id": "verificar",
+              "situacao": "pulado",
+              "duracaoMs": 0,
+              "custo": 0,
+              "tentativas": 1,
+              "detalhe": "sem verificações"
+            },
+            {
+              "id": "arquivar",
+              "situacao": "ok",
+              "duracaoMs": 0,
+              "custo": 0,
+              "tentativas": 1,
+              "detalhe": ".devkit/loops/projeto-web-com-auth/specs/arquivo/05-api-registro-login"
+            },
+            {
+              "id": "commitEntrega",
+              "situacao": "pulado",
+              "duracaoMs": 0,
+              "custo": 0,
+              "tentativas": 1,
+              "detalhe": "sem git"
+            }
+          ],
+          "sessoes": [
+            {
+              "rotulo": "propor-05",
+              "passo": "propor",
+              "tentativa": 1,
+              "ok": true,
+              "custo": 0.5622494,
+              "turnos": 15,
+              "duracaoMs": 50307,
+              "inicio": 1793120709583,
+              "fim": 1793120759891,
+              "erro": ""
+            },
+            {
+              "rotulo": "aplicar-05-1",
+              "passo": "aplicar",
+              "tentativa": 1,
+              "ok": true,
+              "custo": 0.6426752,
+              "turnos": 11,
+              "duracaoMs": 83441,
+              "inicio": 1793120759900,
+              "fim": 1793120843341,
+              "erro": ""
+            },
+            {
+              "rotulo": "antecipar-06",
+              "passo": "antecipar",
+              "tentativa": 1,
+              "ok": true,
+              "custo": 0.5533798,
+              "turnos": 8,
+              "duracaoMs": 95115,
+              "inicio": 1793120759900,
+              "fim": 1793120855016,
+              "erro": ""
+            },
+            {
+              "rotulo": "aplicar-05-2",
+              "passo": "aplicar",
+              "tentativa": 1,
+              "ok": true,
+              "custo": 0.8511432,
+              "turnos": 13,
+              "duracaoMs": 147238,
+              "inicio": 1793120843346,
+              "fim": 1793120990585,
+              "erro": ""
+            },
+            {
+              "rotulo": "aplicar-05-3",
+              "passo": "aplicar",
+              "tentativa": 1,
+              "ok": true,
+              "custo": 0.6101652000000001,
+              "turnos": 14,
+              "duracaoMs": 87551,
+              "inicio": 1793120990590,
+              "fim": 1793121078142,
+              "erro": ""
+            }
+          ]
+        },
+        {
+          "numero": 6,
+          "titulo": "Sessão, guard e logout",
+          "assunto": "api-sessao-logout",
+          "descricao": "`JwtAuthGuard` lê o cookie e injeta o usuário atual (decorator `@CurrentUser`). `GetSessionQuery` em `GET /api/auth/session` retorna o usuário logado ou 401. `LogoutCommand` em `POST /api/auth/logout` limpa o cookie. Testes unitários e e2e do ciclo login → session → logout → session 401.",
+          "spec": "06-api-sessao-logout",
+          "specPronta": false,
+          "status": "entregue",
+          "commit": "",
+          "duracaoMs": 323568,
+          "custo": 2.1476,
+          "entregueEm": "2026-10-27T17:16:41.747Z",
+          "iteracao": 6,
+          "passos": [
+            {
+              "id": "propor",
+              "situacao": "ok",
+              "duracaoMs": 64481,
+              "custo": 0.555,
+              "tentativas": 1,
+              "detalhe": "16 tarefas"
+            },
+            {
+              "id": "partida",
+              "situacao": "pulado",
+              "duracaoMs": 0,
+              "custo": 0,
+              "tentativas": 1,
+              "detalhe": "sem verificações"
+            },
+            {
+              "id": "commitProposta",
+              "situacao": "pulado",
+              "duracaoMs": 0,
+              "custo": 0,
+              "tentativas": 1,
+              "detalhe": "sem git"
+            },
+            {
+              "id": "aplicar",
+              "situacao": "ok",
+              "duracaoMs": 259084,
+              "custo": 1.5926,
+              "tentativas": 1,
+              "detalhe": "16/16 tarefas"
+            },
+            {
+              "id": "verificar",
+              "situacao": "pulado",
+              "duracaoMs": 0,
+              "custo": 0,
+              "tentativas": 1,
+              "detalhe": "sem verificações"
+            },
+            {
+              "id": "arquivar",
+              "situacao": "ok",
+              "duracaoMs": 1,
+              "custo": 0,
+              "tentativas": 1,
+              "detalhe": ".devkit/loops/projeto-web-com-auth/specs/arquivo/06-api-sessao-logout"
+            },
+            {
+              "id": "commitEntrega",
+              "situacao": "pulado",
+              "duracaoMs": 2,
+              "custo": 0,
+              "tentativas": 1,
+              "detalhe": "sem git"
+            }
+          ],
+          "sessoes": [
+            {
+              "rotulo": "propor-06",
+              "passo": "propor",
+              "tentativa": 1,
+              "ok": true,
+              "custo": 0.5549670000000001,
+              "turnos": 11,
+              "duracaoMs": 64476,
+              "inicio": 1793121078160,
+              "fim": 1793121142637,
+              "erro": ""
+            },
+            {
+              "rotulo": "aplicar-06-1",
+              "passo": "aplicar",
+              "tentativa": 1,
+              "ok": true,
+              "custo": 0.689759,
+              "turnos": 10,
+              "duracaoMs": 96762,
+              "inicio": 1793121142655,
+              "fim": 1793121239418,
+              "erro": ""
+            },
+            {
+              "rotulo": "antecipar-07",
+              "passo": "antecipar",
+              "tentativa": 1,
+              "ok": true,
+              "custo": 0.7273497999999999,
+              "turnos": 10,
+              "duracaoMs": 107253,
+              "inicio": 1793121142655,
+              "fim": 1793121249909,
+              "erro": ""
+            },
+            {
+              "rotulo": "aplicar-06-2",
+              "passo": "aplicar",
+              "tentativa": 1,
+              "ok": true,
+              "custo": 0.9027564000000001,
+              "turnos": 17,
+              "duracaoMs": 162301,
+              "inicio": 1793121239422,
+              "fim": 1793121401733,
+              "erro": ""
+            }
+          ]
+        },
+        {
+          "numero": 7,
+          "titulo": "Perfil do usuário",
+          "assunto": "api-perfil-usuario",
+          "descricao": "Módulo `usuario`: `GetProfileQuery` (`GET /api/users/me`), `UpdateEmailCommand` (`PATCH /api/users/me/email`, valida a unicidade) e `ChangePasswordCommand` (`PATCH /api/users/me/password`, exige a senha atual e publica `PasswordChangedEvent`). Todas as rotas passam pelo guard. DTOs no shared; testes unitários dos handlers e e2e com os casos de erro.",
+          "spec": "07-api-perfil-usuario",
+          "specPronta": false,
+          "status": "entregue",
+          "commit": "",
+          "duracaoMs": 291903,
+          "custo": 2.7298,
+          "entregueEm": "2026-10-27T17:21:33.670Z",
+          "iteracao": 7,
+          "passos": [
+            {
+              "id": "propor",
+              "situacao": "ok",
+              "duracaoMs": 39216,
+              "custo": 0.4889,
+              "tentativas": 1,
+              "detalhe": "19 tarefas"
+            },
+            {
+              "id": "partida",
+              "situacao": "pulado",
+              "duracaoMs": 0,
+              "custo": 0,
+              "tentativas": 1,
+              "detalhe": "sem verificações"
+            },
+            {
+              "id": "commitProposta",
+              "situacao": "pulado",
+              "duracaoMs": 0,
+              "custo": 0,
+              "tentativas": 1,
+              "detalhe": "sem git"
+            },
+            {
+              "id": "aplicar",
+              "situacao": "ok",
+              "duracaoMs": 252685,
+              "custo": 2.2409,
+              "tentativas": 1,
+              "detalhe": "19/19 tarefas"
+            },
+            {
+              "id": "verificar",
+              "situacao": "pulado",
+              "duracaoMs": 0,
+              "custo": 0,
+              "tentativas": 1,
+              "detalhe": "sem verificações"
+            },
+            {
+              "id": "arquivar",
+              "situacao": "ok",
+              "duracaoMs": 0,
+              "custo": 0,
+              "tentativas": 1,
+              "detalhe": ".devkit/loops/projeto-web-com-auth/specs/arquivo/07-api-perfil-usuario"
+            },
+            {
+              "id": "commitEntrega",
+              "situacao": "pulado",
+              "duracaoMs": 2,
+              "custo": 0,
+              "tentativas": 1,
+              "detalhe": "sem git"
+            }
+          ],
+          "sessoes": [
+            {
+              "rotulo": "propor-07",
+              "passo": "propor",
+              "tentativa": 1,
+              "ok": true,
+              "custo": 0.48886480000000004,
+              "turnos": 8,
+              "duracaoMs": 39208,
+              "inicio": 1793121401753,
+              "fim": 1793121440962,
+              "erro": ""
+            },
+            {
+              "rotulo": "aplicar-07-1",
+              "passo": "aplicar",
+              "tentativa": 1,
+              "ok": true,
+              "custo": 0.6864501999999998,
+              "turnos": 12,
+              "duracaoMs": 75044,
+              "inicio": 1793121440978,
+              "fim": 1793121516023,
+              "erro": ""
+            },
+            {
+              "rotulo": "antecipar-08",
+              "passo": "antecipar",
+              "tentativa": 1,
+              "ok": true,
+              "custo": 0.6250993999999999,
+              "turnos": 9,
+              "duracaoMs": 106863,
+              "inicio": 1793121440978,
+              "fim": 1793121547842,
+              "erro": ""
+            },
+            {
+              "rotulo": "aplicar-07-2",
+              "passo": "aplicar",
+              "tentativa": 1,
+              "ok": true,
+              "custo": 0.9364125999999999,
+              "turnos": 16,
+              "duracaoMs": 108426,
+              "inicio": 1793121516027,
+              "fim": 1793121624454,
+              "erro": ""
+            },
+            {
+              "rotulo": "aplicar-07-3",
+              "passo": "aplicar",
+              "tentativa": 1,
+              "ok": true,
+              "custo": 0.6179705999999999,
+              "turnos": 14,
+              "duracaoMs": 69196,
+              "inicio": 1793121624461,
+              "fim": 1793121693658,
+              "erro": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "nome": "Web: área pública",
+      "etapas": [
+        {
+          "numero": 8,
+          "titulo": "Cliente HTTP e sessão no web",
+          "assunto": "web-cliente-sessao",
+          "descricao": "Cria `apps/web/lib/api`, um cliente fetch tipado com os DTOs do shared, `credentials: include` e erros normalizados, base em `NEXT_PUBLIC_API_URL`. Inclui o helper server-side `getSession()`, que repassa o cookie para `GET /api/auth/session`, e um contexto/hook `useSession` para client components. Testes com fetch mockado. Sem telas novas.",
+          "spec": "08-web-cliente-sessao",
+          "specPronta": false,
+          "status": "entregue",
+          "commit": "",
+          "duracaoMs": 263321,
+          "custo": 1.672,
+          "entregueEm": "2026-10-27T17:25:57.007Z",
+          "iteracao": 8,
+          "passos": [
+            {
+              "id": "propor",
+              "situacao": "ok",
+              "duracaoMs": 27563,
+              "custo": 0.3417,
+              "tentativas": 1,
+              "detalhe": "14 tarefas"
+            },
+            {
+              "id": "partida",
+              "situacao": "pulado",
+              "duracaoMs": 0,
+              "custo": 0,
+              "tentativas": 1,
+              "detalhe": "sem verificações"
+            },
+            {
+              "id": "commitProposta",
+              "situacao": "pulado",
+              "duracaoMs": 0,
+              "custo": 0,
+              "tentativas": 1,
+              "detalhe": "sem git"
+            },
+            {
+              "id": "aplicar",
+              "situacao": "ok",
+              "duracaoMs": 235755,
+              "custo": 1.3303,
+              "tentativas": 1,
+              "detalhe": "14/14 tarefas"
+            },
+            {
+              "id": "verificar",
+              "situacao": "pulado",
+              "duracaoMs": 0,
+              "custo": 0,
+              "tentativas": 1,
+              "detalhe": "sem verificações"
+            },
+            {
+              "id": "arquivar",
+              "situacao": "ok",
+              "duracaoMs": 1,
+              "custo": 0,
+              "tentativas": 1,
+              "detalhe": ".devkit/loops/projeto-web-com-auth/specs/arquivo/08-web-cliente-sessao"
+            },
+            {
+              "id": "commitEntrega",
+              "situacao": "pulado",
+              "duracaoMs": 2,
+              "custo": 0,
+              "tentativas": 1,
+              "detalhe": "sem git"
+            }
+          ],
+          "sessoes": [
+            {
+              "rotulo": "propor-08",
+              "passo": "propor",
+              "tentativa": 1,
+              "ok": true,
+              "custo": 0.34171000000000007,
+              "turnos": 6,
+              "duracaoMs": 27560,
+              "inicio": 1793121693675,
+              "fim": 1793121721236,
+              "erro": ""
+            },
+            {
+              "rotulo": "antecipar-09",
+              "passo": "antecipar",
+              "tentativa": 1,
+              "ok": true,
+              "custo": 0.6220346,
+              "turnos": 9,
+              "duracaoMs": 77722,
+              "inicio": 1793121721242,
+              "fim": 1793121798966,
+              "erro": ""
+            },
+            {
+              "rotulo": "aplicar-08-1",
+              "passo": "aplicar",
+              "tentativa": 1,
+              "ok": true,
+              "custo": 0.7876444,
+              "turnos": 12,
+              "duracaoMs": 159244,
+              "inicio": 1793121721242,
+              "fim": 1793121880488,
+              "erro": ""
+            },
+            {
+              "rotulo": "aplicar-08-2",
+              "passo": "aplicar",
+              "tentativa": 1,
+              "ok": true,
+              "custo": 0.5426557999999999,
+              "turnos": 9,
+              "duracaoMs": 76501,
+              "inicio": 1793121880491,
+              "fim": 1793121956993,
+              "erro": ""
+            }
+          ]
+        },
+        {
+          "numero": 9,
+          "titulo": "Landing page",
+          "assunto": "web-landing-page",
+          "descricao": "Implementa `/` no grupo `(publico)` fiel à referência de `design/`: header com links Entrar/Criar conta, hero, seção de recursos genéricos e rodapé, com os componentes do `packages/ui`. Layout responsivo. Teste de renderização dos elementos principais.",
+          "spec": "09-web-landing-page",
+          "specPronta": false,
+          "status": "entregue",
+          "commit": "",
+          "duracaoMs": 239055,
+          "custo": 1.8624,
+          "entregueEm": "2026-10-27T17:29:56.080Z",
+          "iteracao": 9,
+          "passos": [
+            {
+              "id": "propor",
+              "situacao": "ok",
+              "duracaoMs": 30096,
+              "custo": 0.374,
+              "tentativas": 1,
+              "detalhe": "16 tarefas"
+            },
+            {
+              "id": "partida",
+              "situacao": "pulado",
+              "duracaoMs": 0,
+              "custo": 0,
+              "tentativas": 1,
+              "detalhe": "sem verificações"
+            },
+            {
+              "id": "commitProposta",
+              "situacao": "pulado",
+              "duracaoMs": 0,
+              "custo": 0,
+              "tentativas": 1,
+              "detalhe": "sem git"
+            },
+            {
+              "id": "aplicar",
+              "situacao": "ok",
+              "duracaoMs": 208955,
+              "custo": 1.4884,
+              "tentativas": 1,
+              "detalhe": "16/16 tarefas"
+            },
+            {
+              "id": "verificar",
+              "situacao": "pulado",
+              "duracaoMs": 0,
+              "custo": 0,
+              "tentativas": 1,
+              "detalhe": "sem verificações"
+            },
+            {
+              "id": "arquivar",
+              "situacao": "ok",
+              "duracaoMs": 0,
+              "custo": 0,
+              "tentativas": 1,
+              "detalhe": ".devkit/loops/projeto-web-com-auth/specs/arquivo/09-web-landing-page"
+            },
+            {
+              "id": "commitEntrega",
+              "situacao": "pulado",
+              "duracaoMs": 4,
+              "custo": 0,
+              "tentativas": 1,
+              "detalhe": "sem git"
+            }
+          ],
+          "sessoes": [
+            {
+              "rotulo": "propor-09",
+              "passo": "propor",
+              "tentativa": 1,
+              "ok": true,
+              "custo": 0.3740375999999999,
+              "turnos": 7,
+              "duracaoMs": 30092,
+              "inicio": 1793121957013,
+              "fim": 1793121987106,
+              "erro": ""
+            },
+            {
+              "rotulo": "antecipar-10",
+              "passo": "antecipar",
+              "tentativa": 1,
+              "ok": true,
+              "custo": 0.7841982000000001,
+              "turnos": 10,
+              "duracaoMs": 98726,
+              "inicio": 1793121987118,
+              "fim": 1793122085845,
+              "erro": ""
+            },
+            {
+              "rotulo": "aplicar-09-1",
+              "passo": "aplicar",
+              "tentativa": 1,
+              "ok": true,
+              "custo": 0.7883104000000001,
+              "turnos": 16,
+              "duracaoMs": 115538,
+              "inicio": 1793121987118,
+              "fim": 1793122102658,
+              "erro": ""
+            },
+            {
+              "rotulo": "aplicar-09-2",
+              "passo": "aplicar",
+              "tentativa": 1,
+              "ok": true,
+              "custo": 0.700091,
+              "turnos": 16,
+              "duracaoMs": 93407,
+              "inicio": 1793122102662,
+              "fim": 1793122196070,
+              "erro": ""
+            }
+          ]
+        },
+        {
+          "numero": 10,
+          "titulo": "Login e registro",
+          "assunto": "web-login-registro",
+          "descricao": "Telas `/login` e `/registro` fiéis ao design, com validação zod no cliente (mesmos schemas do shared), estados de carregamento e erro vindos da api, e redirecionamento para `/dashboard` em caso de sucesso. Usuário já logado que acessa essas páginas também é redirecionado. Testes de formulário com vitest + testing-library.",
+          "spec": "10-web-login-registro",
+          "specPronta": false,
+          "status": "entregue",
+          "commit": "",
+          "duracaoMs": 471620,
+          "custo": 3.3847,
+          "entregueEm": "2026-10-27T17:37:47.725Z",
+          "iteracao": 10,
+          "passos": [
+            {
+              "id": "propor",
+              "situacao": "ok",
+              "duracaoMs": 49452,
+              "custo": 0.5789,
+              "tentativas": 1,
+              "detalhe": "17 tarefas"
+            },
+            {
+              "id": "partida",
+              "situacao": "pulado",
+              "duracaoMs": 0,
+              "custo": 0,
+              "tentativas": 1,
+              "detalhe": "sem verificações"
+            },
+            {
+              "id": "commitProposta",
+              "situacao": "pulado",
+              "duracaoMs": 0,
+              "custo": 0,
+              "tentativas": 1,
+              "detalhe": "sem git"
+            },
+            {
+              "id": "aplicar",
+              "situacao": "ok",
+              "duracaoMs": 422166,
+              "custo": 2.8058,
+              "tentativas": 1,
+              "detalhe": "17/17 tarefas"
+            },
+            {
+              "id": "verificar",
+              "situacao": "pulado",
+              "duracaoMs": 0,
+              "custo": 0,
+              "tentativas": 1,
+              "detalhe": "sem verificações"
+            },
+            {
+              "id": "arquivar",
+              "situacao": "ok",
+              "duracaoMs": 1,
+              "custo": 0,
+              "tentativas": 1,
+              "detalhe": ".devkit/loops/projeto-web-com-auth/specs/arquivo/10-web-login-registro"
+            },
+            {
+              "id": "commitEntrega",
+              "situacao": "pulado",
+              "duracaoMs": 1,
+              "custo": 0,
+              "tentativas": 1,
+              "detalhe": "sem git"
+            }
+          ],
+          "sessoes": [
+            {
+              "rotulo": "propor-10",
+              "passo": "propor",
+              "tentativa": 1,
+              "ok": true,
+              "custo": 0.5789117999999999,
+              "turnos": 13,
+              "duracaoMs": 49447,
+              "inicio": 1793122196092,
+              "fim": 1793122245540,
+              "erro": ""
+            },
+            {
+              "rotulo": "antecipar-11",
+              "passo": "antecipar",
+              "tentativa": 1,
+              "ok": true,
+              "custo": 0.8417588000000001,
+              "turnos": 11,
+              "duracaoMs": 126010,
+              "inicio": 1793122245554,
+              "fim": 1793122371565,
+              "erro": ""
+            },
+            {
+              "rotulo": "aplicar-10-1",
+              "passo": "aplicar",
+              "tentativa": 1,
+              "ok": true,
+              "custo": 0.9701404,
+              "turnos": 18,
+              "duracaoMs": 139345,
+              "inicio": 1793122245554,
+              "fim": 1793122384900,
+              "erro": ""
+            },
+            {
+              "rotulo": "aplicar-10-2",
+              "passo": "aplicar",
+              "tentativa": 1,
+              "ok": true,
+              "custo": 1.2506384000000001,
+              "turnos": 21,
+              "duracaoMs": 197586,
+              "inicio": 1793122384905,
+              "fim": 1793122582493,
+              "erro": ""
+            },
+            {
+              "rotulo": "aplicar-10-3",
+              "passo": "aplicar",
+              "tentativa": 1,
+              "ok": true,
+              "custo": 0.585063,
+              "turnos": 16,
+              "duracaoMs": 85217,
+              "inicio": 1793122582498,
+              "fim": 1793122667717,
+              "erro": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "nome": "Web: área privada",
+      "etapas": [
+        {
+          "numero": 11,
+          "titulo": "Guard de rota e layout privado",
+          "assunto": "web-layout-privado",
+          "descricao": "`middleware.ts` redireciona para `/login` quem não tem o cookie de sessão; o layout `(privado)` confirma a sessão com `getSession()`. Top bar fiel ao design, com logo, navegação (Dashboard, Perfil) e dropdown do usuário (e-mail, Perfil, Sair). Sair chama o logout e volta para `/login`. Testes do dropdown e da lógica de redirecionamento.",
+          "spec": "11-web-layout-privado",
+          "specPronta": false,
+          "status": "entregue",
+          "commit": "",
+          "duracaoMs": 458387,
+          "custo": 3.3517,
+          "entregueEm": "2026-10-27T17:45:26.133Z",
+          "iteracao": 11,
+          "passos": [
+            {
+              "id": "propor",
+              "situacao": "ok",
+              "duracaoMs": 50673,
+              "custo": 0.4844,
+              "tentativas": 1,
+              "detalhe": "20 tarefas"
+            },
+            {
+              "id": "partida",
+              "situacao": "pulado",
+              "duracaoMs": 0,
+              "custo": 0,
+              "tentativas": 1,
+              "detalhe": "sem verificações"
+            },
+            {
+              "id": "commitProposta",
+              "situacao": "pulado",
+              "duracaoMs": 0,
+              "custo": 0,
+              "tentativas": 1,
+              "detalhe": "sem git"
+            },
+            {
+              "id": "aplicar",
+              "situacao": "ok",
+              "duracaoMs": 407714,
+              "custo": 2.8673,
+              "tentativas": 1,
+              "detalhe": "20/20 tarefas"
+            },
+            {
+              "id": "verificar",
+              "situacao": "pulado",
+              "duracaoMs": 0,
+              "custo": 0,
+              "tentativas": 1,
+              "detalhe": "sem verificações"
+            },
+            {
+              "id": "arquivar",
+              "situacao": "ok",
+              "duracaoMs": 0,
+              "custo": 0,
+              "tentativas": 1,
+              "detalhe": ".devkit/loops/projeto-web-com-auth/specs/arquivo/11-web-layout-privado"
+            },
+            {
+              "id": "commitEntrega",
+              "situacao": "pulado",
+              "duracaoMs": 0,
+              "custo": 0,
+              "tentativas": 1,
+              "detalhe": "sem git"
+            }
+          ],
+          "sessoes": [
+            {
+              "rotulo": "propor-11",
+              "passo": "propor",
+              "tentativa": 1,
+              "ok": true,
+              "custo": 0.48440140000000004,
+              "turnos": 11,
+              "duracaoMs": 50670,
+              "inicio": 1793122667729,
+              "fim": 1793122718400,
+              "erro": ""
+            },
+            {
+              "rotulo": "antecipar-12",
+              "passo": "antecipar",
+              "tentativa": 1,
+              "ok": true,
+              "custo": 0.7680386,
+              "turnos": 13,
+              "duracaoMs": 94658,
+              "inicio": 1793122718410,
+              "fim": 1793122813069,
+              "erro": ""
+            },
+            {
+              "rotulo": "aplicar-11-1",
+              "passo": "aplicar",
+              "tentativa": 1,
+              "ok": true,
+              "custo": 0.9670010000000001,
+              "turnos": 16,
+              "duracaoMs": 141492,
+              "inicio": 1793122718410,
+              "fim": 1793122859904,
+              "erro": ""
+            },
+            {
+              "rotulo": "aplicar-11-2",
+              "passo": "aplicar",
+              "tentativa": 1,
+              "ok": true,
+              "custo": 1.1965398,
+              "turnos": 17,
+              "duracaoMs": 190341,
+              "inicio": 1793122859907,
+              "fim": 1793123050249,
+              "erro": ""
+            },
+            {
+              "rotulo": "aplicar-11-3",
+              "passo": "aplicar",
+              "tentativa": 1,
+              "ok": true,
+              "custo": 0.7037658000000001,
+              "turnos": 13,
+              "duracaoMs": 75867,
+              "inicio": 1793123050253,
+              "fim": 1793123126120,
+              "erro": ""
+            }
+          ]
+        },
+        {
+          "numero": 12,
+          "titulo": "Perfil ponta a ponta",
+          "assunto": "web-perfil-usuario",
+          "descricao": "Página `/perfil` fiel ao design com dois formulários independentes: editar e-mail (chama `PATCH /users/me/email` e atualiza a top bar) e trocar senha (senha atual, nova e confirmação; chama `PATCH /users/me/password`). Feedback de sucesso e erro com Alert. Testes dos formulários com o cliente mockado.",
+          "spec": "12-web-perfil-usuario",
+          "specPronta": false,
+          "status": "entregue",
+          "commit": "",
+          "duracaoMs": 391437,
+          "custo": 3.0095,
+          "entregueEm": "2026-10-27T17:51:57.590Z",
+          "iteracao": 12,
+          "passos": [
+            {
+              "id": "propor",
+              "situacao": "ok",
+              "duracaoMs": 42351,
+              "custo": 0.4628,
+              "tentativas": 1,
+              "detalhe": "15 tarefas"
+            },
+            {
+              "id": "partida",
+              "situacao": "pulado",
+              "duracaoMs": 0,
+              "custo": 0,
+              "tentativas": 1,
+              "detalhe": "sem verificações"
+            },
+            {
+              "id": "commitProposta",
+              "situacao": "pulado",
+              "duracaoMs": 0,
+              "custo": 0,
+              "tentativas": 1,
+              "detalhe": "sem git"
+            },
+            {
+              "id": "aplicar",
+              "situacao": "ok",
+              "duracaoMs": 349084,
+              "custo": 2.5467,
+              "tentativas": 1,
+              "detalhe": "15/15 tarefas"
+            },
+            {
+              "id": "verificar",
+              "situacao": "pulado",
+              "duracaoMs": 0,
+              "custo": 0,
+              "tentativas": 1,
+              "detalhe": "sem verificações"
+            },
+            {
+              "id": "arquivar",
+              "situacao": "ok",
+              "duracaoMs": 1,
+              "custo": 0,
+              "tentativas": 1,
+              "detalhe": ".devkit/loops/projeto-web-com-auth/specs/arquivo/12-web-perfil-usuario"
+            },
+            {
+              "id": "commitEntrega",
+              "situacao": "pulado",
+              "duracaoMs": 1,
+              "custo": 0,
+              "tentativas": 1,
+              "detalhe": "sem git"
+            }
+          ],
+          "sessoes": [
+            {
+              "rotulo": "propor-12",
+              "passo": "propor",
+              "tentativa": 1,
+              "ok": true,
+              "custo": 0.46275520000000003,
+              "turnos": 9,
+              "duracaoMs": 42347,
+              "inicio": 1793123126139,
+              "fim": 1793123168487,
+              "erro": ""
+            },
+            {
+              "rotulo": "antecipar-13",
+              "passo": "antecipar",
+              "tentativa": 1,
+              "ok": true,
+              "custo": 0.8102106,
+              "turnos": 11,
+              "duracaoMs": 129865,
+              "inicio": 1793123168495,
+              "fim": 1793123298361,
+              "erro": ""
+            },
+            {
+              "rotulo": "aplicar-12-1",
+              "passo": "aplicar",
+              "tentativa": 1,
+              "ok": true,
+              "custo": 1.2993462000000002,
+              "turnos": 24,
+              "duracaoMs": 178363,
+              "inicio": 1793123168495,
+              "fim": 1793123346859,
+              "erro": ""
+            },
+            {
+              "rotulo": "aplicar-12-2",
+              "passo": "aplicar",
+              "tentativa": 1,
+              "ok": true,
+              "custo": 1.247398,
+              "turnos": 20,
+              "duracaoMs": 170708,
+              "inicio": 1793123346867,
+              "fim": 1793123517576,
+              "erro": ""
+            }
+          ]
+        },
+        {
+          "numero": 13,
+          "titulo": "Dashboard mockado",
+          "assunto": "web-dashboard-mock",
+          "descricao": "Página `/dashboard` fiel ao design com dados de `lib/mocks`: linha de cards de métricas, gráfico (recharts) com as cores dos tokens, tabela genérica e lista de atividades recentes. Componentes de dashboard reutilizáveis em `apps/web/components/dashboard`. Sem chamadas à api. Testes de renderização.",
+          "spec": "13-web-dashboard-mock",
+          "specPronta": false,
+          "status": "entregue",
+          "commit": "",
+          "duracaoMs": 576712,
+          "custo": 4.2649,
+          "entregueEm": "2026-10-27T18:01:34.324Z",
+          "iteracao": 13,
+          "passos": [
+            {
+              "id": "propor",
+              "situacao": "ok",
+              "duracaoMs": 48309,
+              "custo": 0.5086,
+              "tentativas": 1,
+              "detalhe": "21 tarefas"
+            },
+            {
+              "id": "partida",
+              "situacao": "pulado",
+              "duracaoMs": 1,
+              "custo": 0,
+              "tentativas": 1,
+              "detalhe": "sem verificações"
+            },
+            {
+              "id": "commitProposta",
+              "situacao": "pulado",
+              "duracaoMs": 0,
+              "custo": 0,
+              "tentativas": 1,
+              "detalhe": "sem git"
+            },
+            {
+              "id": "aplicar",
+              "situacao": "ok",
+              "duracaoMs": 528401,
+              "custo": 3.7563,
+              "tentativas": 1,
+              "detalhe": "21/21 tarefas"
+            },
+            {
+              "id": "verificar",
+              "situacao": "pulado",
+              "duracaoMs": 0,
+              "custo": 0,
+              "tentativas": 1,
+              "detalhe": "sem verificações"
+            },
+            {
+              "id": "arquivar",
+              "situacao": "ok",
+              "duracaoMs": 0,
+              "custo": 0,
+              "tentativas": 1,
+              "detalhe": ".devkit/loops/projeto-web-com-auth/specs/arquivo/13-web-dashboard-mock"
+            },
+            {
+              "id": "commitEntrega",
+              "situacao": "pulado",
+              "duracaoMs": 1,
+              "custo": 0,
+              "tentativas": 1,
+              "detalhe": "sem git"
+            }
+          ],
+          "sessoes": [
+            {
+              "rotulo": "propor-13",
+              "passo": "propor",
+              "tentativa": 1,
+              "ok": true,
+              "custo": 0.5085908,
+              "turnos": 10,
+              "duracaoMs": 48305,
+              "inicio": 1793123517595,
+              "fim": 1793123565901,
+              "erro": ""
+            },
+            {
+              "rotulo": "antecipar-14",
+              "passo": "antecipar",
+              "tentativa": 1,
+              "ok": true,
+              "custo": 0.6705414000000001,
+              "turnos": 12,
+              "duracaoMs": 115952,
+              "inicio": 1793123565911,
+              "fim": 1793123681864,
+              "erro": ""
+            },
+            {
+              "rotulo": "aplicar-13-1",
+              "passo": "aplicar",
+              "tentativa": 1,
+              "ok": true,
+              "custo": 1.4696984000000004,
+              "turnos": 35,
+              "duracaoMs": 234878,
+              "inicio": 1793123565911,
+              "fim": 1793123800791,
+              "erro": ""
+            },
+            {
+              "rotulo": "aplicar-13-2",
+              "passo": "aplicar",
+              "tentativa": 1,
+              "ok": true,
+              "custo": 1.4498328,
+              "turnos": 22,
+              "duracaoMs": 209493,
+              "inicio": 1793123800796,
+              "fim": 1793124010291,
+              "erro": ""
+            },
+            {
+              "rotulo": "aplicar-13-3",
+              "passo": "aplicar",
+              "tentativa": 1,
+              "ok": true,
+              "custo": 0.8368444000000002,
+              "turnos": 12,
+              "duracaoMs": 84012,
+              "inicio": 1793124010295,
+              "fim": 1793124094308,
+              "erro": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "nome": "Integração e acabamento",
+      "etapas": [
+        {
+          "numero": 14,
+          "titulo": "Integração, ambiente e README",
+          "assunto": "integracao-env-readme",
+          "descricao": "Cria `.env.example` em cada app e um script `dev` na raiz do monorepo que sobe web (3000) e api (4000) via turbo, além de `db:migrate`/`db:seed` com usuário demo. Escreve o `README.md` (stack, estrutura, como rodar, como adicionar um command/query, como trocar o SQLite) e revisa a consistência geral (lint, tipos e código morto). Todos os comandos de verificação passam.",
+          "spec": "14-integracao-env-readme",
+          "specPronta": false,
+          "status": "entregue",
+          "commit": "",
+          "duracaoMs": 364713,
+          "custo": 2.7834,
+          "entregueEm": "2026-10-27T18:07:39.064Z",
+          "iteracao": 14,
+          "passos": [
+            {
+              "id": "propor",
+              "situacao": "ok",
+              "duracaoMs": 32645,
+              "custo": 0.3584,
+              "tentativas": 1,
+              "detalhe": "19 tarefas"
+            },
+            {
+              "id": "partida",
+              "situacao": "pulado",
+              "duracaoMs": 0,
+              "custo": 0,
+              "tentativas": 1,
+              "detalhe": "sem verificações"
+            },
+            {
+              "id": "commitProposta",
+              "situacao": "pulado",
+              "duracaoMs": 0,
+              "custo": 0,
+              "tentativas": 1,
+              "detalhe": "sem git"
+            },
+            {
+              "id": "aplicar",
+              "situacao": "ok",
+              "duracaoMs": 332065,
+              "custo": 2.425,
+              "tentativas": 1,
+              "detalhe": "19/19 tarefas"
+            },
+            {
+              "id": "verificar",
+              "situacao": "pulado",
+              "duracaoMs": 0,
+              "custo": 0,
+              "tentativas": 1,
+              "detalhe": "sem verificações"
+            },
+            {
+              "id": "arquivar",
+              "situacao": "ok",
+              "duracaoMs": 1,
+              "custo": 0,
+              "tentativas": 1,
+              "detalhe": ".devkit/loops/projeto-web-com-auth/specs/arquivo/14-integracao-env-readme"
+            },
+            {
+              "id": "commitEntrega",
+              "situacao": "pulado",
+              "duracaoMs": 2,
+              "custo": 0,
+              "tentativas": 1,
+              "detalhe": "sem git"
+            }
+          ],
+          "sessoes": [
+            {
+              "rotulo": "propor-14",
+              "passo": "propor",
+              "tentativa": 1,
+              "ok": true,
+              "custo": 0.35841599999999996,
+              "turnos": 7,
+              "duracaoMs": 32638,
+              "inicio": 1793124094329,
+              "fim": 1793124126968,
+              "erro": ""
+            },
+            {
+              "rotulo": "aplicar-14-1",
+              "passo": "aplicar",
+              "tentativa": 1,
+              "ok": true,
+              "custo": 0.785782,
+              "turnos": 20,
+              "duracaoMs": 125241,
+              "inicio": 1793124126984,
+              "fim": 1793124252226,
+              "erro": ""
+            },
+            {
+              "rotulo": "aplicar-14-2",
+              "passo": "aplicar",
+              "tentativa": 1,
+              "ok": true,
+              "custo": 1.3333845999999998,
+              "turnos": 26,
+              "duracaoMs": 181524,
+              "inicio": 1793124252231,
+              "fim": 1793124433698,
+              "erro": ""
+            },
+            {
+              "rotulo": "aplicar-14-3",
+              "passo": "aplicar",
+              "tentativa": 1,
+              "ok": true,
+              "custo": 0.3058392,
+              "turnos": 5,
+              "duracaoMs": 25341,
+              "inicio": 1793124433704,
+              "fim": 1793124459046,
+              "erro": ""
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "iteracao": null,
+  "totais": {
+    "duracaoMs": 5785198,
+    "custo": 50.9393,
+    "execucoes": 1,
+    "iteracoes": 14,
+    "entregues": 14,
+    "sessoes": 69,
+    "turnos": 860,
+    "verificacoes": 0,
+    "correcoes": 0,
+    "recuperacoes": 0,
+    "recuperacoesResolvidas": 0,
+    "falhas": 0,
+    "commits": 0
+  },
+  "ultimaExecucao": {
+    "inicio": "2026-10-27T16:31:13.871Z",
+    "fim": "2026-10-27T18:07:39.069Z",
+    "desfecho": "concluido"
+  }
+}

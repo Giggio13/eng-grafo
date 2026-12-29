@@ -1,0 +1,353 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="using:Devkit.Desktop.Ui">
+
+  <!-- base -->
+  <Style Selector="Window">
+    <Setter Property="Background" Value="{DynamicResource Bg}"/>
+    <Setter Property="Foreground" Value="{DynamicResource Text}"/>
+  </Style>
+  <Style Selector="TextBlock">
+    <Setter Property="FontSize" Value="13"/>
+  </Style>
+  <Style Selector="ui|Icone">
+    <Setter Property="Foreground" Value="{DynamicResource Text2}"/>
+  </Style>
+
+  <!-- tipografia -->
+  <Style Selector="TextBlock.h1"><Setter Property="FontSize" Value="26"/><Setter Property="FontWeight" Value="Bold"/><Setter Property="LetterSpacing" Value="-0.4"/></Style>
+  <Style Selector="TextBlock.h2"><Setter Property="FontSize" Value="17"/><Setter Property="FontWeight" Value="SemiBold"/></Style>
+  <Style Selector="TextBlock.h3"><Setter Property="FontSize" Value="15"/><Setter Property="FontWeight" Value="SemiBold"/></Style>
+  <Style Selector="TextBlock.b"><Setter Property="FontWeight" Value="SemiBold"/></Style>
+  <Style Selector="TextBlock.sub"><Setter Property="Foreground" Value="{DynamicResource Text2}"/></Style>
+  <Style Selector="TextBlock.mute"><Setter Property="Foreground" Value="{DynamicResource Text3}"/><Setter Property="FontSize" Value="12"/></Style>
+  <Style Selector="TextBlock.p"><Setter Property="FontSize" Value="12"/></Style>
+  <Style Selector=":is(TextBlock).mono"><Setter Property="FontFamily" Value="{StaticResource Mono}"/></Style>
+  <Style Selector="TextBox.mono"><Setter Property="FontFamily" Value="{StaticResource Mono}"/></Style>
+  <Style Selector="TextBlock.cap">
+    <Setter Property="FontSize" Value="11"/>
+    <Setter Property="FontWeight" Value="SemiBold"/>
+    <Setter Property="LetterSpacing" Value="0.8"/>
+    <Setter Property="Foreground" Value="{DynamicResource Text3}"/>
+  </Style>
+  <Style Selector="TextBlock.num">
+    <Setter Property="FontFamily" Value="{StaticResource Mono}"/>
+    <Setter Property="FontSize" Value="22"/>
+    <Setter Property="FontWeight" Value="SemiBold"/>
+  </Style>
+  <Style Selector="TextBlock.link"><Setter Property="Foreground" Value="{DynamicResource Run}"/><Setter Property="FontWeight" Value="Medium"/></Style>
+  <Style Selector="TextBlock.italic"><Setter Property="FontStyle" Value="Italic"/></Style>
+
+  <!-- superfícies -->
+  <Style Selector="Border.card">
+    <Setter Property="Background" Value="{DynamicResource Surf}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource Line}"/>
+    <Setter Property="BorderThickness" Value="1"/>
+    <Setter Property="CornerRadius" Value="12"/>
+    <Setter Property="Padding" Value="20"/>
+  </Style>
+  <Style Selector="Border.card2">
+    <Setter Property="Background" Value="{DynamicResource Surf2}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource Line}"/>
+    <Setter Property="BorderThickness" Value="1"/>
+    <Setter Property="CornerRadius" Value="10"/>
+    <Setter Property="Padding" Value="14"/>
+  </Style>
+  <Style Selector="Border.sep">
+    <Setter Property="Height" Value="1"/>
+    <Setter Property="Background" Value="{DynamicResource Line}"/>
+  </Style>
+  <Style Selector="Border.vsep">
+    <Setter Property="Width" Value="1"/>
+    <Setter Property="Background" Value="{DynamicResource Line}"/>
+  </Style>
+  <Style Selector="Border.pill">
+    <Setter Property="CornerRadius" Value="999"/>
+    <Setter Property="Padding" Value="9,3"/>
+    <Setter Property="VerticalAlignment" Value="Center"/>
+    <Setter Property="HorizontalAlignment" Value="Left"/>
+  </Style>
+  <Style Selector="Border.pill TextBlock">
+    <Setter Property="FontSize" Value="11"/>
+    <Setter Property="FontWeight" Value="Bold"/>
+    <Setter Property="LetterSpacing" Value="0.6"/>
+  </Style>
+  <Style Selector="Border.tag">
+    <Setter Property="CornerRadius" Value="6"/>
+    <Setter Property="Padding" Value="7,2"/>
+    <Setter Property="VerticalAlignment" Value="Center"/>
+    <Setter Property="HorizontalAlignment" Value="Left"/>
+  </Style>
+  <Style Selector="Border.tag TextBlock">
+    <Setter Property="FontSize" Value="11.5"/>
+    <Setter Property="FontWeight" Value="Medium"/>
+  </Style>
+  <Style Selector="Border.badge">
+    <Setter Property="CornerRadius" Value="999"/>
+    <Setter Property="MinWidth" Value="18"/>
+    <Setter Property="Height" Value="18"/>
+    <Setter Property="Padding" Value="5,0"/>
+    <Setter Property="VerticalAlignment" Value="Center"/>
+  </Style>
+  <Style Selector="Border.badge TextBlock">
+    <Setter Property="FontSize" Value="10.5"/>
+    <Setter Property="FontWeight" Value="Bold"/>
+    <Setter Property="HorizontalAlignment" Value="Center"/>
+    <Setter Property="VerticalAlignment" Value="Center"/>
+  </Style>
+  <Style Selector="Border.iconbox">
+    <Setter Property="Width" Value="36"/>
+    <Setter Property="Height" Value="36"/>
+    <Setter Property="CornerRadius" Value="9"/>
+    <Setter Property="Background" Value="{DynamicResource Surf2}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource Line}"/>
+    <Setter Property="BorderThickness" Value="1"/>
+  </Style>
+
+  <!-- botões -->
+  <Style Selector="Button">
+    <Setter Property="CornerRadius" Value="8"/>
+    <Setter Property="FontSize" Value="13"/>
+    <Setter Property="Cursor" Value="Hand"/>
+  </Style>
+  <Style Selector="Button.prim">
+    <Setter Property="Background" Value="{DynamicResource Primary}"/>
+    <Setter Property="Foreground" Value="{DynamicResource OnPrimary}"/>
+    <Setter Property="FontWeight" Value="SemiBold"/>
+    <Setter Property="Padding" Value="14,8"/>
+    <Setter Property="BorderThickness" Value="0"/>
+  </Style>
+  <Style Selector="Button.prim:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Primary}"/>
+    <Setter Property="Foreground" Value="{DynamicResource OnPrimary}"/>
+    <Setter Property="Opacity" Value="0.9"/>
+  </Style>
+  <Style Selector="Button.prim:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Primary}"/>
+    <Setter Property="Foreground" Value="{DynamicResource OnPrimary}"/>
+  </Style>
+  <Style Selector="Button.prim ui|Icone"><Setter Property="Foreground" Value="{DynamicResource OnPrimary}"/></Style>
+
+  <Style Selector="Button.sec">
+    <Setter Property="Background" Value="Transparent"/>
+    <Setter Property="Foreground" Value="{DynamicResource Text}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource Line2}"/>
+    <Setter Property="BorderThickness" Value="1"/>
+    <Setter Property="FontWeight" Value="Medium"/>
+    <Setter Property="Padding" Value="12,7"/>
+  </Style>
+  <Style Selector="Button.sec:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Hover}"/>
+    <Setter Property="Foreground" Value="{DynamicResource Text}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource Line2}"/>
+  </Style>
+  <Style Selector="Button.sec ui|Icone"><Setter Property="Foreground" Value="{DynamicResource Text}"/></Style>
+
+  <Style Selector="Button.ghost">
+    <Setter Property="Background" Value="Transparent"/>
+    <Setter Property="Foreground" Value="{DynamicResource Run}"/>
+    <Setter Property="BorderThickness" Value="0"/>
+    <Setter Property="FontWeight" Value="Medium"/>
+    <Setter Property="Padding" Value="8,5"/>
+  </Style>
+  <Style Selector="Button.ghost:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Hover}"/>
+    <Setter Property="Foreground" Value="{DynamicResource Run}"/>
+  </Style>
+  <Style Selector="Button.ghost ui|Icone"><Setter Property="Foreground" Value="{DynamicResource Run}"/></Style>
+
+  <Style Selector="Button.solid-wait">
+    <Setter Property="Background" Value="{DynamicResource Wait}"/>
+    <Setter Property="Foreground" Value="#FFFFFF"/>
+    <Setter Property="FontWeight" Value="SemiBold"/>
+    <Setter Property="BorderThickness" Value="0"/>
+    <Setter Property="Padding" Value="14,8"/>
+  </Style>
+  <Style Selector="Button.solid-wait:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Wait}"/><Setter Property="Foreground" Value="#FFFFFF"/><Setter Property="Opacity" Value="0.9"/>
+  </Style>
+  <Style Selector="Button.solid-err">
+    <Setter Property="Background" Value="{DynamicResource Err}"/>
+    <Setter Property="Foreground" Value="#FFFFFF"/>
+    <Setter Property="FontWeight" Value="SemiBold"/>
+    <Setter Property="BorderThickness" Value="0"/>
+    <Setter Property="Padding" Value="14,8"/>
+  </Style>
+  <Style Selector="Button.solid-err:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Err}"/><Setter Property="Foreground" Value="#FFFFFF"/><Setter Property="Opacity" Value="0.9"/>
+  </Style>
+  <Style Selector="Button.solid-err ui|Icone, Button.solid-wait ui|Icone"><Setter Property="Foreground" Value="#FFFFFF"/></Style>
+
+  <Style Selector="Button.danger">
+    <Setter Property="Background" Value="Transparent"/>
+    <Setter Property="Foreground" Value="{DynamicResource Err}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource Line2}"/>
+    <Setter Property="BorderThickness" Value="1"/>
+    <Setter Property="FontWeight" Value="Medium"/>
+    <Setter Property="Padding" Value="12,7"/>
+  </Style>
+  <Style Selector="Button.danger:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource ErrBg}"/><Setter Property="Foreground" Value="{DynamicResource Err}"/><Setter Property="BorderBrush" Value="{DynamicResource Err}"/>
+  </Style>
+  <Style Selector="Button.danger ui|Icone"><Setter Property="Foreground" Value="{DynamicResource Err}"/></Style>
+
+  <Style Selector="Button:disabled">
+    <Setter Property="Opacity" Value="0.45"/>
+  </Style>
+  <Style Selector="Button:disabled /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="Transparent"/>
+  </Style>
+
+  <!-- botão "invisível" que envolve um card clicável -->
+  <Style Selector="Button.plano">
+    <Setter Property="Background" Value="Transparent"/>
+    <Setter Property="BorderThickness" Value="0"/>
+    <Setter Property="Padding" Value="0"/>
+    <Setter Property="HorizontalAlignment" Value="Stretch"/>
+    <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+    <Setter Property="VerticalContentAlignment" Value="Stretch"/>
+    <Setter Property="CornerRadius" Value="12"/>
+  </Style>
+  <Style Selector="Button.plano:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="Transparent"/>
+  </Style>
+  <Style Selector="Button.plano:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="Transparent"/>
+  </Style>
+  <Style Selector="Button.plano:pointerover > Border.card">
+    <Setter Property="BorderBrush" Value="{DynamicResource Line2}"/>
+    <Setter Property="Background" Value="{DynamicResource Hover}"/>
+  </Style>
+  <Style Selector="Button.plano:disabled">
+    <Setter Property="Opacity" Value="0.5"/>
+  </Style>
+
+  <!-- navegação lateral -->
+  <Style Selector="Button.nav">
+    <Setter Property="Background" Value="Transparent"/>
+    <Setter Property="BorderThickness" Value="0"/>
+    <Setter Property="Padding" Value="12,8"/>
+    <Setter Property="HorizontalAlignment" Value="Stretch"/>
+    <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+    <Setter Property="Foreground" Value="{DynamicResource Text}"/>
+    <Setter Property="CornerRadius" Value="8"/>
+    <Setter Property="FontSize" Value="14"/>
+  </Style>
+  <Style Selector="Button.nav:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Hover}"/>
+    <Setter Property="Foreground" Value="{DynamicResource Text}"/>
+  </Style>
+  <Style Selector="Button.nav.ativo">
+    <Setter Property="Background" Value="{DynamicResource Sel}"/>
+    <Setter Property="FontWeight" Value="SemiBold"/>
+  </Style>
+  <Style Selector="Button.nav.ativo /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Sel}"/>
+  </Style>
+  <Style Selector="Button.nav.ativo ui|Icone"><Setter Property="Foreground" Value="{DynamicResource Run}"/></Style>
+  <Style Selector="Button.nav:disabled"><Setter Property="Opacity" Value="0.5"/></Style>
+
+  <!-- segmentado (abas) -->
+  <Style Selector="Border.segs">
+    <Setter Property="Background" Value="{DynamicResource Surf}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource Line}"/>
+    <Setter Property="BorderThickness" Value="1"/>
+    <Setter Property="CornerRadius" Value="10"/>
+    <Setter Property="Padding" Value="4"/>
+  </Style>
+  <Style Selector="Button.seg">
+    <Setter Property="Background" Value="Transparent"/>
+    <Setter Property="BorderThickness" Value="0"/>
+    <Setter Property="Foreground" Value="{DynamicResource Text2}"/>
+    <Setter Property="Padding" Value="14,6"/>
+    <Setter Property="CornerRadius" Value="7"/>
+  </Style>
+  <Style Selector="Button.seg:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Hover}"/>
+    <Setter Property="Foreground" Value="{DynamicResource Text}"/>
+  </Style>
+  <Style Selector="Button.seg.ativo">
+    <Setter Property="Background" Value="{DynamicResource Sel}"/>
+    <Setter Property="Foreground" Value="{DynamicResource Text}"/>
+    <Setter Property="FontWeight" Value="SemiBold"/>
+  </Style>
+  <Style Selector="Button.seg.ativo /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Sel}"/>
+    <Setter Property="Foreground" Value="{DynamicResource Text}"/>
+  </Style>
+
+  <!-- chips de filtro do console -->
+  <Style Selector="ToggleButton.chip">
+    <Setter Property="Background" Value="Transparent"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource Line2}"/>
+    <Setter Property="BorderThickness" Value="1"/>
+    <Setter Property="CornerRadius" Value="999"/>
+    <Setter Property="Padding" Value="9,3"/>
+    <Setter Property="FontFamily" Value="{StaticResource Mono}"/>
+    <Setter Property="FontSize" Value="11"/>
+    <Setter Property="MinHeight" Value="0"/>
+  </Style>
+  <Style Selector="ToggleButton.chip:checked /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Surf2}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource Line2}"/>
+  </Style>
+  <Style Selector="ToggleButton.chip:unchecked">
+    <Setter Property="Opacity" Value="0.45"/>
+  </Style>
+  <Style Selector="ToggleButton.chip:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Hover}"/>
+  </Style>
+
+  <!-- campos -->
+  <Style Selector="TextBox">
+    <Setter Property="Background" Value="{DynamicResource Surf2}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource Line2}"/>
+    <Setter Property="Foreground" Value="{DynamicResource Text}"/>
+    <Setter Property="CornerRadius" Value="8"/>
+    <Setter Property="FontSize" Value="13"/>
+  </Style>
+  <Style Selector="TextBox:pointerover /template/ Border#PART_BorderElement">
+    <Setter Property="Background" Value="{DynamicResource Surf2}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource Line2}"/>
+  </Style>
+  <Style Selector="TextBox:focus /template/ Border#PART_BorderElement">
+    <Setter Property="Background" Value="{DynamicResource Surf2}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource Run}"/>
+    <Setter Property="BorderThickness" Value="1"/>
+  </Style>
+
+  <!-- barras de progresso finas -->
+  <Style Selector="ProgressBar">
+    <Setter Property="MinHeight" Value="4"/>
+    <Setter Property="Height" Value="6"/>
+    <Setter Property="CornerRadius" Value="3"/>
+    <Setter Property="Background" Value="{DynamicResource Line}"/>
+    <Setter Property="Foreground" Value="{DynamicResource Run}"/>
+    <Setter Property="Minimum" Value="0"/>
+    <Setter Property="Maximum" Value="1"/>
+  </Style>
+
+  <Style Selector="ScrollViewer">
+    <Setter Property="AllowAutoHide" Value="True"/>
+  </Style>
+
+  <!-- animações -->
+  <Style Selector=":is(Control).pulsando">
+    <Style.Animations>
+      <Animation Duration="0:0:1.6" IterationCount="INFINITE">
+        <KeyFrame Cue="0%"><Setter Property="Opacity" Value="1"/></KeyFrame>
+        <KeyFrame Cue="50%"><Setter Property="Opacity" Value="0.35"/></KeyFrame>
+        <KeyFrame Cue="100%"><Setter Property="Opacity" Value="1"/></KeyFrame>
+      </Animation>
+    </Style.Animations>
+  </Style>
+  <Style Selector="ui|Icone.girando">
+    <Setter Property="RenderTransformOrigin" Value="50%,50%"/>
+    <Style.Animations>
+      <Animation Duration="0:0:0.9" IterationCount="INFINITE">
+        <KeyFrame Cue="0%"><Setter Property="RotateTransform.Angle" Value="0"/></KeyFrame>
+        <KeyFrame Cue="100%"><Setter Property="RotateTransform.Angle" Value="360"/></KeyFrame>
+      </Animation>
+    </Style.Animations>
+  </Style>
+</Styles>

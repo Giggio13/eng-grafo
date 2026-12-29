@@ -1,0 +1,4 @@
+/* Ponto de entrada dos estilos globais (`@projeto-web/ui/styles.css`). */
+@import './tokens.css';
+@import './base.css';
+@import './utilities.css';

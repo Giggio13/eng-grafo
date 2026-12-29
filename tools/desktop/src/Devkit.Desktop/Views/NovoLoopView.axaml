@@ -1,0 +1,92 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Devkit.Desktop.ViewModels"
+             xmlns:ui="using:Devkit.Desktop.Ui"
+             x:Class="Devkit.Desktop.Views.NovoLoopView"
+             x:DataType="vm:NovoLoopVM">
+  <StackPanel Spacing="24" MaxWidth="900" HorizontalAlignment="Left">
+    <StackPanel Spacing="6">
+      <TextBlock Text="Novo loop" Classes="h1"/>
+      <TextBlock Classes="sub" FontSize="14" TextWrapping="Wrap"
+                 Text="Um loop entrega um objetivo em fases e etapas, uma spec por etapa. Você revisa o plano antes de qualquer código mudar."/>
+    </StackPanel>
+
+    <Border Classes="card">
+      <StackPanel Spacing="20">
+        <StackPanel Spacing="8">
+          <TextBlock Text="1. Nome" Classes="h3"/>
+          <TextBox Text="{Binding Nome}" PlaceholderText="app-mobile" Classes="mono" MaxWidth="420" HorizontalAlignment="Left" Width="420"/>
+          <TextBlock Text="{Binding ErroNome}" Foreground="{DynamicResource Err}" FontSize="12" IsVisible="{Binding ErroNome, Converter={x:Static ui:Conv.NaoVazio}}"/>
+          <TextBlock Text="kebab-case: vira a pasta .devkit/loops/&lt;nome&gt;/ e aparece nos commits (Loop: &lt;nome&gt;)." Classes="mute"/>
+        </StackPanel>
+
+        <StackPanel Spacing="10">
+          <TextBlock Text="2. De onde vem o plano" Classes="h3"/>
+          <Border Classes="segs" HorizontalAlignment="Left">
+            <StackPanel Orientation="Horizontal" Spacing="4">
+              <Button Classes="seg" ui:Tom.Classe="{Binding ClasseObjetivo}" Command="{Binding UsarObjetivoCommand}">
+                <StackPanel Orientation="Horizontal" Spacing="8"><ui:Icone Nome="sparkle" Width="14" Height="14"/><TextBlock Text="De um objetivo"/></StackPanel>
+              </Button>
+              <Button Classes="seg" ui:Tom.Classe="{Binding ClasseSpecs}" Command="{Binding UsarSpecsCommand}">
+                <StackPanel Orientation="Horizontal" Spacing="8"><ui:Icone Nome="file" Width="14" Height="14"/><TextBlock Text="De specs prontas"/></StackPanel>
+              </Button>
+            </StackPanel>
+          </Border>
+
+          <StackPanel Spacing="10" IsVisible="{Binding DeObjetivo}">
+            <TextBlock Classes="sub" TextWrapping="Wrap" Text="Escreva o objetivo como explicaria a alguém da equipe. Uma sessão do Claude (só leitura) lê o repositório e propõe as fases, as etapas e as verificações."/>
+            <TextBox Text="{Binding Objetivo}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="150" MaxHeight="320"
+                     PlaceholderText="Ex.: app mobile de finanças pessoais em React Native, com login por biometria, lançamentos, extrato e sincronização offline…"/>
+            <StackPanel Orientation="Horizontal" Spacing="10">
+              <TextBlock Text="Modelo (opcional)" Classes="sub" VerticalAlignment="Center"/>
+              <TextBox Text="{Binding Modelo}" Width="220" PlaceholderText="padrão do Claude Code" Classes="mono"/>
+            </StackPanel>
+          </StackPanel>
+
+          <StackPanel Spacing="10" IsVisible="{Binding DeSpecs}">
+            <TextBlock Classes="sub" TextWrapping="Wrap" Text="Uma pasta com arquivos .md: cada arquivo (ou subpasta com proposta.md/spec.md/README.md) vira uma etapa, em ordem alfabética. Subpastas que só têm .md viram fases. Checklists (- [ ]) viram o tarefas.md."/>
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBox Text="{Binding PastaSpecs}" PlaceholderText="/caminho/para/specs" Classes="mono"/>
+              <Button Grid.Column="1" Classes="sec" Content="Escolher pasta…" Margin="8,0,0,0" Click="EscolherPasta"/>
+            </Grid>
+            <TextBlock Text="{Binding Previa}" Classes="mute"/>
+            <StackPanel Orientation="Horizontal" Spacing="10">
+              <TextBlock Text="Título (opcional)" Classes="sub" VerticalAlignment="Center"/>
+              <TextBox Text="{Binding Titulo}" Width="320"/>
+            </StackPanel>
+          </StackPanel>
+        </StackPanel>
+
+        <Border Classes="sep"/>
+        <Grid ColumnDefinitions="*,Auto,Auto">
+          <TextBlock Text="{Binding Erro}" Foreground="{DynamicResource Err}" TextWrapping="Wrap" VerticalAlignment="Center"/>
+          <Button Grid.Column="1" Classes="sec" Content="Cancelar" Command="{Binding CancelarCommand}" IsVisible="{Binding Trabalhando}" Margin="0,0,10,0"/>
+          <Button Grid.Column="2" Classes="prim" Command="{Binding CriarCommand}" IsEnabled="{Binding !Trabalhando}">
+            <StackPanel Orientation="Horizontal" Spacing="8"><ui:Icone Nome="sparkle" Width="14" Height="14"/><TextBlock Text="{Binding TextoBotao}"/></StackPanel>
+          </Button>
+        </Grid>
+      </StackPanel>
+    </Border>
+
+    <Border Classes="card" IsVisible="{Binding Trabalhando}">
+      <StackPanel Spacing="12">
+        <StackPanel Orientation="Horizontal" Spacing="10">
+          <ui:Icone Nome="spinner" Width="16" Height="16" Classes="girando" Foreground="{DynamicResource Run}" Espessura="2.4"/>
+          <TextBlock Text="Planejando" Classes="h3" Foreground="{DynamicResource Run}"/>
+        </StackPanel>
+        <TextBlock Text="{Binding Progresso}" Classes="sub" TextWrapping="Wrap"/>
+        <ItemsControl ItemsSource="{Binding Atividades}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:AtividadeVM">
+              <Grid ColumnDefinitions="80,80,*" Margin="0,3">
+                <TextBlock Text="{Binding Hora}" Classes="mono mute"/>
+                <TextBlock Grid.Column="1" Text="{Binding Ferramenta}" Classes="mono" FontWeight="SemiBold" FontSize="12"/>
+                <TextBlock Grid.Column="2" Text="{Binding Texto}" Classes="mono" FontSize="12" TextWrapping="Wrap"/>
+              </Grid>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+    </Border>
+  </StackPanel>
+</UserControl>

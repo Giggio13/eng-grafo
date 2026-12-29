@@ -1,0 +1,68 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Devkit.Desktop.ViewModels"
+             xmlns:ui="using:Devkit.Desktop.Ui"
+             xmlns:v="using:Devkit.Desktop.Views"
+             x:Class="Devkit.Desktop.Views.ConsoleView"
+             x:DataType="vm:ConsoleVM"
+             x:Name="Raiz">
+  <Border Classes="card" Padding="0" ClipToBounds="True">
+    <DockPanel>
+      <Grid DockPanel.Dock="Top" ColumnDefinitions="Auto,Auto,Auto,*,Auto,Auto,Auto" Margin="18,12,14,12">
+        <Button Classes="ghost" Padding="4" Margin="0,0,6,0" Command="{Binding AlternarExpandidoCommand}" IsVisible="{Binding #Raiz.Recolhivel}">
+          <ui:Icone Nome="{Binding IconeExpandir}" Width="16" Height="16" Foreground="{DynamicResource Text2}"/>
+        </Button>
+        <ui:Icone Grid.Column="1" Nome="terminal" Width="16" Height="16" Margin="0,0,8,0" IsVisible="{Binding #Raiz.Recolhivel}"/>
+        <TextBlock Grid.Column="2" Text="{Binding #Raiz.Titulo}" Classes="h3" VerticalAlignment="Center"/>
+        <TextBlock Grid.Column="3" Text="{Binding Contagem}" Classes="mute" Margin="12,0,0,0" VerticalAlignment="Center"/>
+        <TextBox Grid.Column="4" Width="220" Text="{Binding Busca}" PlaceholderText="Buscar no log" Margin="0,0,8,0" Padding="10,6" MinHeight="32"/>
+        <Button Grid.Column="5" Classes="sec" Margin="0,0,8,0" IsVisible="{Binding TemErros}" Command="{Binding SoErrosCommand}" ToolTip.Tip="Mostrar só os erros">
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <Ellipse Width="7" Height="7" Fill="{DynamicResource Err}"/>
+            <TextBlock Text="{Binding TextoErros}" Foreground="{DynamicResource Err}" FontSize="12"/>
+          </StackPanel>
+        </Button>
+        <Button Grid.Column="6" Classes="sec" Command="{Binding AlternarAoVivoCommand}" BorderBrush="{DynamicResource Run}">
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <ui:Icone Nome="{Binding IconeAoVivo}" Width="13" Height="13" Foreground="{DynamicResource Run}"/>
+            <TextBlock Text="{Binding TextoAoVivo}" Foreground="{DynamicResource Run}" FontSize="12"/>
+          </StackPanel>
+        </Button>
+      </Grid>
+      <ItemsControl DockPanel.Dock="Top" ItemsSource="{Binding Niveis}" Margin="16,0,16,10" IsVisible="{Binding Expandido}">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate><WrapPanel ItemSpacing="6" LineSpacing="6"/></ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:NivelChipVM">
+            <ToggleButton Classes="chip" IsChecked="{Binding Ativo}">
+              <StackPanel Orientation="Horizontal" Spacing="5">
+                <TextBlock Text="{Binding Rotulo}" ui:Tom.Fg="{Binding Tom}" FontWeight="Bold" FontFamily="{StaticResource Mono}" FontSize="11"/>
+                <TextBlock Text="{Binding Contagem}" Classes="mono mute" FontSize="11"/>
+              </StackPanel>
+            </ToggleButton>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+      <Border DockPanel.Dock="Top" Classes="sep" IsVisible="{Binding Expandido}"/>
+      <Panel IsVisible="{Binding Expandido}" Background="{DynamicResource ConsoleBg}">
+        <ListBox x:Name="Lista" Classes="console" ItemsSource="{Binding Linhas}" Height="{Binding #Raiz.Altura}" Padding="0,6">
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:LinhaConsoleVM">
+              <Border Classes="linhalog" ui:Tom.Classe="{Binding Fundo}" Padding="18,2" Margin="0,0,0,0">
+                <Grid ColumnDefinitions="78,82,*">
+                  <TextBlock Text="{Binding Hora}" Classes="mono mute" FontSize="12"/>
+                  <TextBlock Grid.Column="1" Text="{Binding Rotulo}" ui:Tom.Fg="{Binding Tom}" FontFamily="{StaticResource Mono}" FontSize="12" FontWeight="SemiBold"/>
+                  <SelectableTextBlock Grid.Column="2" Text="{Binding Texto}" ui:Tom.Fg="{Binding TomTexto}" ui:Tom.Classe="{Binding Classes}"
+                                       FontFamily="{StaticResource Mono}" FontSize="12" TextWrapping="Wrap"/>
+                </Grid>
+              </Border>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+        <TextBlock Text="nenhuma linha" Classes="mute" HorizontalAlignment="Center" VerticalAlignment="Center"
+                   IsVisible="{Binding Linhas.Count, Converter={x:Static ui:Conv.Vazio2}}" Margin="0,20"/>
+      </Panel>
+    </DockPanel>
+  </Border>
+</UserControl>

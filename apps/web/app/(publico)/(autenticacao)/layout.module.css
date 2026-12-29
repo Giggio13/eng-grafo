@@ -1,0 +1,18 @@
+/* Mobile first: --space-8 no topo abaixo de --breakpoint-md (768px). */
+.main {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-8);
+  min-height: 100vh;
+  padding: var(--space-8) var(--layout-gutter-mobile);
+  background-color: var(--color-bg);
+  background-image: var(--gradient-auth);
+  background-repeat: no-repeat;
+}
+
+@media (min-width: 768px) {
+  .main {
+    padding-top: var(--space-12);
+  }
+}

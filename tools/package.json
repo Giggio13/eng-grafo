@@ -1,0 +1,14 @@
+{
+  "name": "devkit-tools",
+  "version": "1.0.0",
+  "private": true,
+  "description": "devkit: loops de IA em grafo, deploy e ferramentas do projeto, em CLI (Ink) e desktop (.NET + Avalonia)",
+  "type": "module",
+  "scripts": {
+    "cli": "node scripts/iniciar.mjs cli",
+    "desktop": "node scripts/iniciar.mjs desktop"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

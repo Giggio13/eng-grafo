@@ -1,0 +1,26 @@
+/* Fundo da área logada: o cinza da página com um brilho suave da marca no topo. */
+.shell {
+  min-height: 100vh;
+  background-color: var(--color-bg);
+  background-image: var(--gradient-page);
+  background-repeat: no-repeat;
+}
+
+.main {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: var(--layout-max-width);
+  margin: 0 auto;
+  padding: var(--space-6) var(--layout-gutter-mobile);
+}
+
+.alert {
+  margin-bottom: var(--space-6);
+}
+
+/* A partir de --breakpoint-md (768px), padding do desktop. */
+@media (min-width: 768px) {
+  .main {
+    padding: var(--space-8) var(--layout-gutter-desktop);
+  }
+}

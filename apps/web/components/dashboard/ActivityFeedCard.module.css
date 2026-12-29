@@ -1,0 +1,43 @@
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+/* Separador entre itens, com --space-3 acima e abaixo; o primeiro não tem borda. */
+.item + .item {
+  margin-top: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-border);
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.action {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.email {
+  font-weight: var(--font-weight-medium);
+}
+
+.time {
+  display: block;
+}
+
+.empty {
+  margin: 0;
+  padding: var(--space-8);
+  text-align: center;
+}

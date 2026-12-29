@@ -1,0 +1,399 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Devkit.Desktop.ViewModels"
+             xmlns:ui="using:Devkit.Desktop.Ui"
+             xmlns:v="using:Devkit.Desktop.Views"
+             x:Class="Devkit.Desktop.Views.DeployView"
+             x:DataType="vm:DeployVM"
+             x:Name="Pagina">
+  <StackPanel Spacing="22">
+    <Grid ColumnDefinitions="Auto,*,Auto">
+      <TextBlock Text="Deploy" Classes="h1"/>
+      <TextBlock Grid.Column="1" Text="{Binding Projeto}" Classes="mono mute" FontSize="14" VerticalAlignment="Bottom" Margin="14,0,0,5"/>
+      <Border Grid.Column="2" Classes="segs" IsVisible="{Binding Configurado}">
+        <StackPanel Orientation="Horizontal" Spacing="2">
+          <Button Classes="seg" Content="Novo deploy" ui:Tom.Classe="{Binding ClassePreparar}" Command="{Binding VerPrepararCommand}"/>
+          <Button Classes="seg" ui:Tom.Classe="{Binding ClasseAndamento}" Command="{Binding VerAndamentoCommand}">
+            <StackPanel Orientation="Horizontal" Spacing="7">
+              <Ellipse Width="7" Height="7" ui:Tom.Fill="{Binding UltimoTom}"/>
+              <TextBlock Text="Último deploy"/>
+            </StackPanel>
+          </Button>
+          <Button Classes="seg" Content="Histórico" ui:Tom.Classe="{Binding ClasseHistorico}" Command="{Binding VerHistoricoCommand}"/>
+        </StackPanel>
+      </Border>
+    </Grid>
+
+    <Border Classes="card" IsVisible="{Binding !Configurado}">
+      <StackPanel Spacing="8">
+        <TextBlock Text="Deploy não configurado" Classes="h3"/>
+        <TextBlock Classes="sub" TextWrapping="Wrap" Text="Crie .devkit/config.json com deploy.ambientes (id, nome, confirmacao simnao|codigo, exigeBranch) e deploy.marcos (etapas com comando; paralelo: true para rodar lado a lado)."/>
+      </StackPanel>
+    </Border>
+
+    <!-- ═══════════════ PREPARAR ═══════════════ -->
+    <StackPanel Spacing="22" IsVisible="{Binding NaPreparacao}">
+      <StackPanel Spacing="4" IsVisible="{Binding Configurado}">
+        <TextBlock Text="1. Para onde vai" Classes="h3" FontSize="17"/>
+        <TextBlock Text="Escolha o ambiente. Ambientes com confirmação por código pedem um código no final." Classes="sub"/>
+      </StackPanel>
+      <ItemsControl ItemsSource="{Binding Ambientes}">
+        <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="2" ColumnSpacing="16" RowSpacing="16"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:AmbienteVM">
+            <Button Classes="plano" Command="{Binding #Pagina.((vm:DeployVM)DataContext).EscolherCommand}" CommandParameter="{Binding}"
+                    IsEnabled="{Binding Disponivel}" ToolTip.Tip="{Binding Motivo}" ToolTip.ShowOnDisabled="True">
+              <Border Classes="card amb" ui:Tom.Classe="{Binding Classe}" Padding="22,20">
+                <StackPanel Spacing="16">
+                  <Grid ColumnDefinitions="Auto,*,Auto">
+                    <Border Width="44" Height="44" CornerRadius="10" ui:Tom.Bg="{Binding Tom}" Margin="0,0,14,0">
+                      <ui:Icone Nome="{Binding Icone}" Width="19" Height="19" ui:Tom.Fg="{Binding Tom}" HorizontalAlignment="Center"/>
+                    </Border>
+                    <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                      <TextBlock Text="{Binding Nome}" FontSize="17" FontWeight="SemiBold"/>
+                      <TextBlock Text="{Binding Descricao}" Classes="sub"/>
+                    </StackPanel>
+                    <Panel Grid.Column="2" Width="22" Height="22" VerticalAlignment="Center">
+                      <Ellipse Stroke="{DynamicResource Line2}" StrokeThickness="2"/>
+                      <Ellipse Width="11" Height="11" ui:Tom.Fill="{Binding Tom}" IsVisible="{Binding Selecionado}"/>
+                    </Panel>
+                  </Grid>
+                  <Border Classes="sep"/>
+                  <WrapPanel ItemSpacing="10">
+                    <TextBlock Text="no ar" Classes="mute" VerticalAlignment="Bottom" Margin="0,0,0,3"/>
+                    <TextBlock Text="{Binding NoAr}" Classes="mono" FontSize="20" FontWeight="SemiBold"/>
+                    <TextBlock Text="{Binding NoArMeta}" Classes="sub" VerticalAlignment="Bottom" Margin="0,0,0,3"/>
+                  </WrapPanel>
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <Ellipse Width="7" Height="7" ui:Tom.Fill="{Binding EstadoTom}" VerticalAlignment="Center"/>
+                    <TextBlock Text="{Binding Estado}" ui:Tom.Fg="{Binding EstadoTom}"/>
+                  </StackPanel>
+                  <TextBlock Text="{Binding Motivo}" Foreground="{DynamicResource Warn}" IsVisible="{Binding !Disponivel}"/>
+                </StackPanel>
+              </Border>
+            </Button>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+
+      <Grid ColumnDefinitions="3*,2*" ColumnSpacing="18" IsVisible="{Binding Configurado}">
+        <StackPanel Spacing="18">
+          <Border Classes="card" Padding="22,20">
+            <StackPanel Spacing="14">
+              <TextBlock Text="2. O que vai entrar" Classes="h3" FontSize="17"/>
+              <Grid ColumnDefinitions="150,*" RowDefinitions="Auto,Auto" RowSpacing="10">
+                <TextBlock Text="Branch" Classes="sub"/>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+                  <TextBlock Text="{Binding Branch}" Classes="mono" Foreground="{DynamicResource Run}"/>
+                  <ui:Icone Nome="arrow-right" Width="13" Height="13" IsVisible="{Binding DestinoBranch, Converter={x:Static ui:Conv.NaoVazio}}"/>
+                  <TextBlock Text="{Binding DestinoBranch}" Classes="mono" FontWeight="SemiBold"/>
+                </StackPanel>
+                <TextBlock Grid.Row="1" Text="Commit" Classes="sub"/>
+                <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding CommitAtual}" Classes="mono" FontWeight="SemiBold"/>
+              </Grid>
+              <TextBlock Text="{Binding CommitsTitulo}" FontWeight="SemiBold" Foreground="{DynamicResource Text2}" Margin="0,4,0,0"/>
+              <ItemsControl ItemsSource="{Binding Commits}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:CommitVM">
+                    <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0" Padding="0,9">
+                      <Grid ColumnDefinitions="90,*,Auto">
+                        <TextBlock Text="{Binding Hash}" Classes="mono mute" FontSize="12.5"/>
+                        <TextBlock Grid.Column="1" Text="{Binding Assunto}" Classes="mono" FontSize="12.5" TextTrimming="CharacterEllipsis"/>
+                        <TextBlock Grid.Column="2" Text="{Binding Meta}" Classes="sub" FontSize="12.5" Margin="12,0,0,0"/>
+                      </Grid>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </Border>
+          <Border Classes="card" Padding="22,20">
+            <StackPanel Spacing="12">
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Text="3. Etapas do pipeline" Classes="h3" FontSize="17"/>
+                <TextBlock Grid.Column="1" Text="{Binding EtapasResumo}" Classes="mute" VerticalAlignment="Center"/>
+              </Grid>
+              <ItemsControl ItemsSource="{Binding MarcosPrevia}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:MarcoResumoVM">
+                    <Grid ColumnDefinitions="150,*,Auto" Margin="0,5">
+                      <TextBlock Text="{Binding Nome}" FontWeight="SemiBold"/>
+                      <TextBlock Grid.Column="1" Text="{Binding Etapas}" Classes="mono sub" FontSize="12.5" TextWrapping="Wrap"/>
+                      <Border Grid.Column="2" Classes="tag" Background="{DynamicResource RunBg}" IsVisible="{Binding Paralelo}">
+                        <TextBlock Text="‖ em paralelo" Foreground="{DynamicResource Run}" FontSize="11"/>
+                      </Border>
+                    </Grid>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </Border>
+        </StackPanel>
+
+        <Border Grid.Column="1" Classes="card" Padding="22,20" VerticalAlignment="Top" BorderBrush="{DynamicResource Warn}" BorderThickness="{Binding ExigeCodigo, Converter={x:Static ui:Texto.BordaCodigo}}">
+          <StackPanel Spacing="14">
+            <TextBlock Text="4. Confirmar" Classes="h3" FontSize="17"/>
+            <TextBlock Text="{Binding ConfirmacaoTexto}" TextWrapping="Wrap" FontSize="14" Foreground="{DynamicResource Text2}"/>
+            <StackPanel Spacing="10" IsVisible="{Binding ExigeCodigo}">
+              <Panel HorizontalAlignment="Left">
+                <Rectangle Stroke="{DynamicResource Warn}" StrokeThickness="1.2" StrokeDashArray="3,2" RadiusX="8" RadiusY="8" Fill="{DynamicResource WarnBg}"/>
+                <TextBlock Text="{Binding Codigo}" Classes="mono" FontSize="24" FontWeight="Bold" Foreground="{DynamicResource Warn}" LetterSpacing="5" Margin="18,8"/>
+              </Panel>
+              <TextBlock Text="Código" Classes="sub"/>
+              <TextBox Text="{Binding CodigoDigitado}" Classes="mono" FontSize="18" PlaceholderText="digite o código" MaxLength="4"/>
+              <TextBlock Text="O botão libera quando o código conferir." Classes="mute"/>
+            </StackPanel>
+            <TextBlock Text="{Binding Erro}" Foreground="{DynamicResource Err}" TextWrapping="Wrap" IsVisible="{Binding Erro, Converter={x:Static ui:Conv.NaoVazio}}"/>
+            <Button Classes="prim" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Padding="14,11" Command="{Binding PublicarCommand}" IsEnabled="{Binding PodePublicar}">
+              <StackPanel Orientation="Horizontal" Spacing="8"><ui:Icone Nome="deploy" Width="15" Height="15"/><TextBlock Text="{Binding TextoPublicar}" FontSize="14"/></StackPanel>
+            </Button>
+          </StackPanel>
+        </Border>
+      </Grid>
+    </StackPanel>
+
+    <!-- ═══════════════ EM ANDAMENTO / DESFECHO ═══════════════ -->
+    <StackPanel Spacing="20" IsVisible="{Binding NoAndamento}">
+      <Border Classes="card" IsVisible="{Binding !TemRegistro}">
+        <TextBlock Text="Nenhum deploy registrado ainda. Prepare o primeiro na aba Novo deploy." Classes="sub"/>
+      </Border>
+
+      <!-- banner de desfecho -->
+      <Border IsVisible="{Binding TemBanner}" CornerRadius="14" BorderThickness="1" ui:Tom.Borda="{Binding BannerTom}" ui:Tom.Bg="{Binding BannerTom}" Padding="24,20">
+        <StackPanel Spacing="12">
+          <Grid ColumnDefinitions="Auto,*,Auto">
+            <Border Width="46" Height="46" CornerRadius="23" ui:Tom.Solido="{Binding BannerTom}" Margin="0,0,18,0" VerticalAlignment="Top">
+              <ui:Icone Nome="{Binding BannerIcone}" Width="20" Height="20" Foreground="White" HorizontalAlignment="Center" Espessura="2.4"/>
+            </Border>
+            <StackPanel Grid.Column="1" Spacing="6">
+              <TextBlock Text="{Binding BannerTitulo}" FontSize="21" FontWeight="Bold" ui:Tom.Fg="{Binding BannerTom}" TextWrapping="Wrap"/>
+              <TextBlock Text="{Binding BannerTexto}" FontSize="14" TextWrapping="Wrap"/>
+              <TextBlock Text="{Binding BannerPuladas}" Classes="sub" IsVisible="{Binding BannerPuladas, Converter={x:Static ui:Conv.NaoVazio}}"/>
+              <TextBlock Classes="mono mute"><Run Text="log "/><Run Text="{Binding BannerLog}"/></TextBlock>
+            </StackPanel>
+            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="10" VerticalAlignment="Top">
+              <Button Classes="sec" Click="AbrirLog">
+                <StackPanel Orientation="Horizontal" Spacing="8"><ui:Icone Nome="external" Width="14" Height="14"/><TextBlock Text="Abrir log completo"/></StackPanel>
+              </Button>
+              <Button Classes="prim" Command="{Binding TentarDeNovoCommand}">
+                <StackPanel Orientation="Horizontal" Spacing="8"><ui:Icone Nome="refresh" Width="14" Height="14"/><TextBlock Text="Novo deploy"/></StackPanel>
+              </Button>
+            </StackPanel>
+          </Grid>
+          <ItemsControl ItemsSource="{Binding BannerAvisos}" Margin="64,0,0,0">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="x:String">
+                <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,2">
+                  <TextBlock Text="!" Foreground="{DynamicResource Warn}" FontWeight="Bold"/>
+                  <TextBlock Text="{Binding}" Classes="mono" FontSize="12.5" TextWrapping="Wrap"/>
+                </StackPanel>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </Border>
+
+      <!-- topo: ambiente, progresso, tempo -->
+      <Border Classes="card" Padding="24,20" IsVisible="{Binding TemRegistro}" BorderThickness="1,3,1,1" ui:Tom.Borda="{Binding RegAmbienteTom}">
+        <StackPanel Spacing="14">
+          <Grid ColumnDefinitions="Auto,Auto,Auto,*,Auto">
+            <Border Classes="tag" ui:Tom.Bg="{Binding RegAmbienteTom}" Padding="10,4">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <ui:Icone Nome="shield" Width="13" Height="13" ui:Tom.Fg="{Binding RegAmbienteTom}"/>
+                <TextBlock Text="{Binding RegAmbiente}" ui:Tom.Fg="{Binding RegAmbienteTom}" FontWeight="Bold" LetterSpacing="0.6"/>
+              </StackPanel>
+            </Border>
+            <TextBlock Grid.Column="1" Classes="mono" FontSize="24" FontWeight="SemiBold" Margin="16,0" VerticalAlignment="Center">
+              <Run Text="{Binding RegCommit}"/><Run Text="  "/><Run Text="{Binding RegBranch}" FontSize="15" Foreground="{DynamicResource Text2}" FontWeight="Normal"/>
+            </TextBlock>
+            <Border Grid.Column="2" Classes="pill" ui:Tom.Bg="{Binding RegTom}">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <Ellipse Width="7" Height="7" ui:Tom.Fill="{Binding RegTom}" Classes.pulsando="{Binding ExecutandoAqui}"/>
+                <TextBlock Text="{Binding RegDesfecho}" ui:Tom.Fg="{Binding RegTom}"/>
+              </StackPanel>
+            </Border>
+            <StackPanel Grid.Column="4" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+              <Button Classes="danger" Command="{Binding CancelarCommand}" IsVisible="{Binding ExecutandoAqui}" Content="Cancelar"/>
+              <TextBlock Text="{Binding RegTempo}" Classes="mono" FontSize="24" FontWeight="SemiBold" ui:Tom.Fg="{Binding RegTom}"/>
+            </StackPanel>
+          </Grid>
+          <ProgressBar Value="{Binding RegFracao}" Height="8" MinHeight="8" Foreground="{DynamicResource Ok}"/>
+          <Grid ColumnDefinitions="Auto,Auto,*,Auto">
+            <TextBlock Text="{Binding RegContagem}" FontWeight="Bold" FontSize="14"/>
+            <TextBlock Grid.Column="1" Text="{Binding RegPorcentagem}" Classes="mono sub" Margin="12,0"/>
+            <TextBlock Grid.Column="2" Text="{Binding RegAgora}" ui:Tom.Fg="{Binding RegAgoraTom}" FontWeight="SemiBold" FontSize="14" TextTrimming="CharacterEllipsis"/>
+            <TextBlock Grid.Column="3" Text="{Binding RegDireita}" Classes="sub"/>
+          </Grid>
+        </StackPanel>
+      </Border>
+
+      <!-- pipeline -->
+      <StackPanel Spacing="12" IsVisible="{Binding TemRegistro}">
+        <Grid ColumnDefinitions="Auto,Auto,*,Auto">
+          <TextBlock Text="Pipeline" Classes="h2"/>
+          <TextBlock Grid.Column="1" Text="clique numa etapa para ver comando, duração e saída" Classes="sub" VerticalAlignment="Bottom" Margin="12,0,0,1"/>
+          <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="14">
+            <StackPanel Orientation="Horizontal" Spacing="6"><Ellipse Width="8" Height="8" Fill="{DynamicResource Ok}"/><TextBlock Text="ok" Classes="sub" FontSize="12"/></StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="6"><Ellipse Width="8" Height="8" Fill="{DynamicResource Run}"/><TextBlock Text="executando" Classes="sub" FontSize="12"/></StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="6"><Ellipse Width="8" Height="8" Fill="{DynamicResource Warn}"/><TextBlock Text="aviso" Classes="sub" FontSize="12"/></StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="6"><Ellipse Width="8" Height="8" Fill="{DynamicResource Err}"/><TextBlock Text="falhou" Classes="sub" FontSize="12"/></StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="6"><Ellipse Width="8" Height="8" Stroke="{DynamicResource Text3}" StrokeThickness="1.2"/><TextBlock Text="pendente ou pulada" Classes="sub" FontSize="12"/></StackPanel>
+          </StackPanel>
+        </Grid>
+        <Grid ColumnDefinitions="*,Auto">
+          <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+            <ItemsControl ItemsSource="{Binding Marcos}" Padding="0,0,0,8">
+              <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:MarcoVM">
+                  <StackPanel Orientation="Horizontal">
+                    <Border Classes="card marco" ui:Tom.Classe="{Binding Classe}" Width="232" Padding="14,14" VerticalAlignment="Stretch">
+                      <StackPanel Spacing="10">
+                        <Grid ColumnDefinitions="Auto,*,Auto">
+                          <Border Width="32" Height="32" CornerRadius="8" ui:Tom.Bg="{Binding Tom}" Margin="0,0,10,0">
+                            <ui:Icone Nome="{Binding Icone}" Width="14" Height="14" ui:Tom.Fg="{Binding Tom}" HorizontalAlignment="Center" Espessura="2.2"/>
+                          </Border>
+                          <StackPanel Grid.Column="1" Spacing="1">
+                            <TextBlock Text="{Binding Nome}" FontWeight="SemiBold" FontSize="14" TextTrimming="CharacterEllipsis"/>
+                            <TextBlock Text="{Binding Sub}" ui:Tom.Fg="{Binding Tom}" FontSize="12"/>
+                          </StackPanel>
+                          <TextBlock Grid.Column="2" Text="{Binding Contagem}" Classes="mono mute"/>
+                        </Grid>
+                        <Border Classes="tag" Background="{DynamicResource Surf2}" BorderBrush="{DynamicResource Line2}" BorderThickness="1" IsVisible="{Binding Paralelo}">
+                          <TextBlock Text="‖ em paralelo" Foreground="{DynamicResource Text2}" FontSize="11"/>
+                        </Border>
+                        <ItemsControl ItemsSource="{Binding Etapas}">
+                          <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:EtapaPipeVM">
+                              <Button Classes="plano" CornerRadius="8" Margin="0,2" Command="{Binding #Pagina.((vm:DeployVM)DataContext).SelecionarEtapaCommand}" CommandParameter="{Binding}">
+                                <Border Classes="etapapipe" ui:Tom.Classe="{Binding Classe}" CornerRadius="8" Padding="8,7" BorderThickness="1" BorderBrush="Transparent">
+                                  <Grid ColumnDefinitions="Auto,*,Auto">
+                                    <Panel Width="20" Height="20" Margin="0,0,10,0" VerticalAlignment="Top">
+                                      <Border CornerRadius="10" BorderThickness="1.3" ui:Tom.Borda="{Binding Tom}" ui:Tom.Bg="{Binding Tom}"/>
+                                      <ui:Icone Nome="{Binding Icone}" Width="10" Height="10" ui:Tom.Fg="{Binding Tom}" IsVisible="{Binding ComIcone}" Espessura="2.8"
+                                                Classes.girando="{Binding Girando}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Panel>
+                                    <StackPanel Grid.Column="1" Spacing="2">
+                                      <TextBlock Text="{Binding Nome}" Classes="mono" FontWeight="SemiBold" FontSize="12.5" TextTrimming="CharacterEllipsis"/>
+                                      <TextBlock Text="{Binding Detalhe}" FontSize="11.5" ui:Tom.Fg="{Binding Tom}" TextTrimming="CharacterEllipsis" Opacity="0.9"/>
+                                    </StackPanel>
+                                    <TextBlock Grid.Column="2" Text="{Binding Duracao}" Classes="mono mute" FontSize="11.5" Margin="6,1,0,0"/>
+                                  </Grid>
+                                </Border>
+                              </Button>
+                            </DataTemplate>
+                          </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                      </StackPanel>
+                    </Border>
+                    <ui:Icone Nome="arrow-right" Width="18" Height="18" Margin="6,26,6,0" VerticalAlignment="Top" ui:Tom.Fg="{Binding SetaTom}" IsVisible="{Binding !Ultimo}"/>
+                  </StackPanel>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </ScrollViewer>
+
+          <!-- painel da etapa -->
+          <Border Grid.Column="1" Classes="card" Width="380" Margin="16,0,0,0" IsVisible="{Binding PainelAberto}" Padding="20,18" VerticalAlignment="Top">
+            <StackPanel Spacing="14">
+              <Grid ColumnDefinitions="*,Auto">
+                <StackPanel Spacing="4">
+                  <TextBlock Text="{Binding PainelCap}" Classes="sub"/>
+                  <TextBlock Text="{Binding PainelNome}" Classes="mono" FontSize="20" FontWeight="SemiBold"/>
+                  <StackPanel Orientation="Horizontal" Spacing="10">
+                    <Border Classes="pill" ui:Tom.Bg="{Binding PainelTom}">
+                      <StackPanel Orientation="Horizontal" Spacing="6">
+                        <Ellipse Width="7" Height="7" ui:Tom.Fill="{Binding PainelTom}" Classes.pulsando="{Binding PainelAoVivo}"/>
+                        <TextBlock Text="{Binding PainelSituacao}" ui:Tom.Fg="{Binding PainelTom}" LetterSpacing="0"/>
+                      </StackPanel>
+                    </Border>
+                    <TextBlock Text="{Binding PainelDuracao}" Classes="mono sub" VerticalAlignment="Center"/>
+                  </StackPanel>
+                </StackPanel>
+                <Button Grid.Column="1" Classes="sec" Width="34" Height="34" Padding="0" Command="{Binding FecharPainelCommand}" VerticalAlignment="Top">
+                  <ui:Icone Nome="x" Width="14" Height="14" HorizontalAlignment="Center"/>
+                </Button>
+              </Grid>
+              <Grid ColumnDefinitions="*,*,*">
+                <StackPanel Spacing="3"><TextBlock Text="Início" Classes="mute"/><TextBlock Text="{Binding PainelInicio}" Classes="mono" FontWeight="SemiBold"/></StackPanel>
+                <StackPanel Grid.Column="1" Spacing="3"><TextBlock Text="Duração" Classes="mute"/><TextBlock Text="{Binding PainelDuracao}" Classes="mono" FontWeight="SemiBold" ui:Tom.Fg="{Binding PainelTom}"/></StackPanel>
+                <StackPanel Grid.Column="2" Spacing="3"><TextBlock Text="Detalhe" Classes="mute"/><TextBlock Text="{Binding PainelDetalhe}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding PainelDetalhe}"/></StackPanel>
+              </Grid>
+              <TextBlock Text="Comando" Classes="sub" FontWeight="SemiBold"/>
+              <Border Classes="card2" Padding="12,10">
+                <Grid ColumnDefinitions="Auto,*,Auto">
+                  <TextBlock Text="$" Classes="mono mute" Margin="0,0,8,0"/>
+                  <SelectableTextBlock Grid.Column="1" Text="{Binding PainelComando}" FontFamily="{StaticResource Mono}" FontSize="12.5" TextWrapping="Wrap"/>
+                  <Button Grid.Column="2" Classes="sec" Content="Copiar" Padding="8,3" FontSize="12" Click="CopiarComando" Margin="8,0,0,0" VerticalAlignment="Top"/>
+                </Grid>
+              </Border>
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <TextBlock Text="Saída" Classes="sub" FontWeight="SemiBold"/>
+                <StackPanel Orientation="Horizontal" Spacing="4" IsVisible="{Binding PainelAoVivo}">
+                  <Ellipse Width="6" Height="6" Fill="{DynamicResource Run}" Classes="pulsando" VerticalAlignment="Center"/>
+                  <TextBlock Text="ao vivo" Foreground="{DynamicResource Run}" FontSize="12" FontWeight="SemiBold"/>
+                </StackPanel>
+              </StackPanel>
+              <Border Background="{DynamicResource ConsoleBg}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="8" Padding="12,10">
+                <ScrollViewer MaxHeight="300">
+                  <ItemsControl ItemsSource="{Binding PainelSaida}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="x:String">
+                        <TextBlock Text="{Binding}" FontFamily="{StaticResource Mono}" FontSize="11.5" TextWrapping="Wrap" Foreground="{DynamicResource Text2}" Margin="0,1"/>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </ScrollViewer>
+              </Border>
+            </StackPanel>
+          </Border>
+        </Grid>
+      </StackPanel>
+
+      <v:ConsoleView DataContext="{Binding Console}" Titulo="Console · log completo" Altura="360" Recolhivel="True" IsVisible="{Binding #Pagina.((vm:DeployVM)DataContext).TemRegistro}"/>
+    </StackPanel>
+
+    <!-- ═══════════════ HISTÓRICO ═══════════════ -->
+    <StackPanel Spacing="14" IsVisible="{Binding NoHistorico}">
+      <Border Classes="card" IsVisible="{Binding HistoricoVazio}"><TextBlock Text="Nenhum deploy registrado ainda." Classes="sub"/></Border>
+      <Border Classes="card" Padding="0" IsVisible="{Binding !HistoricoVazio}">
+        <ItemsControl ItemsSource="{Binding Historico}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:HistoricoVM">
+              <Button Classes="plano" CornerRadius="0" Command="{Binding #Pagina.((vm:DeployVM)DataContext).AbrirDoHistoricoCommand}" CommandParameter="{Binding Id}">
+                <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1" Padding="20,14" Classes="resultado">
+                  <Grid ColumnDefinitions="170,130,170,*,240,110">
+                    <StackPanel Spacing="2">
+                      <TextBlock Text="{Binding Quando}" FontWeight="SemiBold" FontSize="12.5"/>
+                      <TextBlock Text="{Binding Quem}" Classes="mute"/>
+                    </StackPanel>
+                    <Border Grid.Column="1" Classes="tag" ui:Tom.Bg="{Binding AmbienteTom}" VerticalAlignment="Center">
+                      <TextBlock Text="{Binding Ambiente}" ui:Tom.Fg="{Binding AmbienteTom}" FontWeight="Bold" FontSize="11"/>
+                    </Border>
+                    <StackPanel Grid.Column="2" Spacing="2" VerticalAlignment="Center">
+                      <TextBlock Text="{Binding Commit}" Classes="mono" FontWeight="SemiBold"/>
+                      <TextBlock Text="{Binding Branch}" Classes="mono mute"/>
+                    </StackPanel>
+                    <TextBlock Grid.Column="3" Text="{Binding Mensagem}" Classes="sub" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,12,0"/>
+                    <ItemsControl Grid.Column="4" ItemsSource="{Binding Segmentos}" VerticalAlignment="Center">
+                      <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="3"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="x:String"><Border Width="14" Height="8" CornerRadius="2" ui:Tom.Solido="{Binding}"/></DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <StackPanel Grid.Column="5" Spacing="2" HorizontalAlignment="Right" VerticalAlignment="Center">
+                      <Border Classes="pill" ui:Tom.Bg="{Binding Tom}" HorizontalAlignment="Right">
+                        <TextBlock Text="{Binding Desfecho}" ui:Tom.Fg="{Binding Tom}" LetterSpacing="0"/>
+                      </Border>
+                      <TextBlock Text="{Binding Duracao}" Classes="mono mute" HorizontalAlignment="Right"/>
+                    </StackPanel>
+                  </Grid>
+                </Border>
+              </Button>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </Border>
+    </StackPanel>
+  </StackPanel>
+</UserControl>

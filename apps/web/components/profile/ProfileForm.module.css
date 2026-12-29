@@ -1,0 +1,13 @@
+/* Espaçamentos comuns aos formulários do perfil (design/telas/05-perfil.md). */
+
+/* Alert do formulário, a --space-4 do primeiro campo. */
+.alert {
+  margin-bottom: var(--space-4);
+}
+
+/* Campos empilhados, a --space-4 um do outro. */
+.fields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}

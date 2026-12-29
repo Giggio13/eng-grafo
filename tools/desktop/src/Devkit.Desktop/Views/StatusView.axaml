@@ -1,0 +1,51 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Devkit.Desktop.ViewModels"
+             xmlns:ui="using:Devkit.Desktop.Ui"
+             x:Class="Devkit.Desktop.Views.StatusView"
+             x:DataType="vm:StatusVM">
+  <StackPanel Spacing="24" MaxWidth="980" HorizontalAlignment="Left">
+    <Grid ColumnDefinitions="*,Auto">
+      <StackPanel Spacing="6">
+        <TextBlock Text="Status" Classes="h1"/>
+        <TextBlock Text="{Binding Resumo}" Classes="sub" FontSize="14"/>
+      </StackPanel>
+      <Button Grid.Column="1" Classes="sec" Command="{Binding ConferirCommand}" IsEnabled="{Binding !Conferindo}" VerticalAlignment="Bottom">
+        <StackPanel Orientation="Horizontal" Spacing="8"><ui:Icone Nome="refresh" Width="14" Height="14"/><TextBlock Text="Conferir de novo"/></StackPanel>
+      </Button>
+    </Grid>
+    <Border Classes="card" Padding="0">
+      <ItemsControl ItemsSource="{Binding Itens}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:ItemStatusVM">
+            <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1" Padding="20,14">
+              <Grid ColumnDefinitions="Auto,200,*,Auto">
+                <Border Width="26" Height="26" CornerRadius="13" ui:Tom.Bg="{Binding Tom}" Margin="0,0,14,0">
+                  <ui:Icone Nome="{Binding Icone}" Width="13" Height="13" ui:Tom.Fg="{Binding Tom}" HorizontalAlignment="Center" Espessura="2.4"/>
+                </Border>
+                <TextBlock Grid.Column="1" Text="{Binding Nome}" Classes="mono" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                <TextBlock Grid.Column="2" Text="{Binding Detalhe}" Classes="sub" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                <Border Grid.Column="3" Classes="tag" ui:Tom.Bg="{Binding Tom}" Margin="12,0,0,0">
+                  <TextBlock Text="{Binding Rotulo}" ui:Tom.Fg="{Binding Tom}"/>
+                </Border>
+              </Grid>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </Border>
+    <Border Classes="card">
+      <StackPanel Spacing="10">
+        <TextBlock Text="Ambiente" Classes="h3"/>
+        <Grid ColumnDefinitions="200,*" RowDefinitions="Auto,Auto,Auto" RowSpacing="8">
+          <TextBlock Text="Projeto" Classes="sub"/>
+          <TextBlock Grid.Column="1" Text="{Binding Raiz}" Classes="mono"/>
+          <TextBlock Grid.Row="1" Text="Claude (DEVKIT_CLAUDE)" Classes="sub"/>
+          <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding Claude}" Classes="mono" TextWrapping="Wrap"/>
+          <TextBlock Grid.Row="2" Text="Preferências" Classes="sub"/>
+          <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding Preferencias}" Classes="mono"/>
+        </Grid>
+      </StackPanel>
+    </Border>
+  </StackPanel>
+</UserControl>

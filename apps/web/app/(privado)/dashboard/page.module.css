@@ -1,0 +1,33 @@
+/* Grid da página (design/telas/06-dashboard.md, bloco 2): uma linha por bloco. */
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+}
+
+/* Linha 2: gráfico e atividades empilhados (gráfico primeiro) até 1023px. */
+.chartRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: stretch;
+  gap: var(--space-4);
+}
+
+/* A partir de --breakpoint-md (768px): gap --space-6. */
+@media (min-width: 768px) {
+  .grid,
+  .chartRow {
+    gap: var(--space-6);
+  }
+}
+
+/* A partir de --breakpoint-lg (1024px): 3 colunas, gráfico em 2 e atividades em 1. */
+@media (min-width: 1024px) {
+  .chartRow {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .chartRow > :first-child {
+    grid-column: span 2;
+  }
+}

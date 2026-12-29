@@ -1,0 +1,32 @@
+{
+  "name": "@projeto-web/eslint-config",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./base": "./base.js",
+    "./next": "./next.js",
+    "./nest": "./nest.js"
+  },
+  "files": [
+    "base.js",
+    "next.js",
+    "nest.js"
+  ],
+  "scripts": {
+    "build": "echo \"@projeto-web/eslint-config: nada para compilar\"",
+    "lint": "echo \"@projeto-web/eslint-config: nada para analisar\"",
+    "typecheck": "echo \"@projeto-web/eslint-config: nada para checar\"",
+    "test": "echo \"@projeto-web/eslint-config: nada para testar\"",
+    "dev": "echo \"@projeto-web/eslint-config: nada para observar\""
+  },
+  "dependencies": {
+    "@eslint/js": "^9.39.5",
+    "eslint-config-next": "^16.4.3",
+    "typescript-eslint": "^8.72.1"
+  },
+  "peerDependencies": {
+    "eslint": "^9.0.0",
+    "typescript": ">=5.0.0"
+  }
+}

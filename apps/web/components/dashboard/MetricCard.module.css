@@ -1,0 +1,75 @@
+/* Faixa com o degradê da marca no topo e leve elevação ao passar o mouse. */
+.card {
+  position: relative;
+  overflow: hidden;
+  transition:
+    transform var(--duration-normal) var(--ease-standard),
+    box-shadow var(--duration-normal) var(--ease-standard);
+}
+
+.card::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  background-image: var(--gradient-brand);
+}
+
+.card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .card::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  background-image: var(--gradient-brand);
+}
+
+.card:hover {
+    transition: none;
+    transform: none;
+  }
+}
+
+.label {
+  margin: 0;
+  font-weight: var(--font-weight-medium);
+}
+
+.value {
+  margin: var(--space-2) 0 0;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Flex para a distância entre a variação e o complemento ser exatamente --space-1. */
+.change {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: var(--space-1);
+  margin: var(--space-2) 0 0;
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-normal);
+}
+
+.trend {
+  font-weight: var(--font-weight-medium);
+  font-variant-numeric: tabular-nums;
+}
+
+.up {
+  color: var(--color-success);
+}
+
+.down {
+  color: var(--color-danger);
+}
+
+.comparison {
+  color: var(--color-text-muted);
+}

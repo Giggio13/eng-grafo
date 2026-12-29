@@ -1,0 +1,30 @@
+{
+  "name": "devkit-cli",
+  "version": "1.0.0",
+  "private": true,
+  "description": "devkit no terminal: loops de IA em grafo (fases → etapas → passos), deploy e ferramentas do projeto, com Ink",
+  "type": "module",
+  "bin": {
+    "devkit": "./bin/devkit.js"
+  },
+  "scripts": {
+    "dev": "tsx src/main.tsx",
+    "build": "tsc -p tsconfig.json && node -e \"require('node:fs').cpSync('src/loops/prompts', 'dist/loops/prompts', { recursive: true })\"",
+    "start": "node bin/devkit.js",
+    "check-types": "tsc --noEmit -p tsconfig.json",
+    "test": "node --import tsx --test \"test/**/*.test.ts\" \"test/**/*.test.tsx\""
+  },
+  "dependencies": {
+    "ink": "^7.1.1",
+    "react": "19.2.8"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.7",
+    "@types/react": "^19",
+    "tsx": "^4.21.0",
+    "typescript": "^5.9.3"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

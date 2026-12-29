@@ -1,0 +1,76 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Devkit.Desktop.ViewModels"
+             xmlns:ui="using:Devkit.Desktop.Ui"
+             x:Class="Devkit.Desktop.Views.CartaoLoopView"
+             x:DataType="vm:CartaoLoopVM">
+  <Border Classes="card" Padding="0" ClipToBounds="True" ui:Tom.Borda="{Binding Aguardando, Converter={x:Static ui:CartaoConv.BordaAguardando}}">
+    <StackPanel>
+      <!-- faixa: aguardando você -->
+      <Border Background="{DynamicResource WaitBand}" BorderBrush="{DynamicResource Wait}" BorderThickness="0,0,0,1" Padding="20,12" IsVisible="{Binding Aguardando}">
+        <Grid ColumnDefinitions="Auto,*,Auto">
+          <Border Width="34" Height="34" CornerRadius="17" Background="{DynamicResource Wait}" Margin="0,0,14,0" VerticalAlignment="Center">
+            <ui:Icone Nome="person" Width="16" Height="16" Foreground="White" HorizontalAlignment="Center"/>
+          </Border>
+          <StackPanel Grid.Column="1" Spacing="3" VerticalAlignment="Center">
+            <TextBlock Foreground="{DynamicResource Wait}" FontWeight="SemiBold">
+              <Run Text="Aguardando você · "/><Run Text="{Binding AguardandoDesde}"/>
+            </TextBlock>
+            <TextBlock Text="{Binding OQueFazer}" FontSize="14" TextWrapping="Wrap"/>
+          </StackPanel>
+          <Button Grid.Column="2" Classes="solid-wait" Content="Responder" Command="{Binding AbrirCommand}" VerticalAlignment="Center" Margin="12,0,0,0"/>
+        </Grid>
+      </Border>
+      <StackPanel Margin="20,18,20,18" Spacing="16">
+        <Grid ColumnDefinitions="Auto,Auto,Auto,*,Auto,Auto">
+          <Border Width="32" Height="32" CornerRadius="8" ui:Tom.Bg="{Binding Tom}" Margin="0,0,12,0">
+            <ui:Icone Nome="{Binding Icone}" Width="15" Height="15" ui:Tom.Fg="{Binding Tom}" HorizontalAlignment="Center"/>
+          </Border>
+          <TextBlock Grid.Column="1" Text="{Binding Nome}" Classes="mono" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center"/>
+          <Border Grid.Column="2" Classes="pill" ui:Tom.Bg="{Binding Tom}" Margin="12,0,0,0">
+            <TextBlock Text="{Binding StatusRotulo}" ui:Tom.Fg="{Binding Tom}"/>
+          </Border>
+          <TextBlock Grid.Column="4" Text="{Binding ResumoTopo}" Classes="mono mute" VerticalAlignment="Center" Margin="12,0"/>
+          <Button Grid.Column="5" Classes="sec" Command="{Binding AbrirCommand}">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <TextBlock Text="Abrir" FontWeight="SemiBold"/>
+              <ui:Icone Nome="arrow-right" Width="14" Height="14"/>
+            </StackPanel>
+          </Button>
+        </Grid>
+        <TextBlock Text="{Binding Titulo}" Classes="sub" Margin="0,-8,0,0" TextTrimming="CharacterEllipsis"/>
+        <ItemsControl ItemsSource="{Binding Fases}">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate><ui:PainelProporcional Espaco="8"/></ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:FaseBarraVM">
+              <StackPanel Spacing="7">
+                <ProgressBar Value="{Binding Fracao}" Height="5" MinHeight="5" ui:Tom.Barra="{Binding Tom}"/>
+                <Grid ColumnDefinitions="*,Auto">
+                  <TextBlock Text="{Binding Nome}" FontSize="12" ui:Tom.Fg="{Binding TomRotulo}" TextTrimming="CharacterEllipsis" Margin="0,0,6,0"/>
+                  <TextBlock Grid.Column="1" Text="{Binding Rotulo}" Classes="mono" FontSize="12" ui:Tom.Fg="{Binding TomRotulo}"/>
+                </Grid>
+              </StackPanel>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <WrapPanel ItemSpacing="22" LineSpacing="6">
+          <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding EtapaNumero, Converter={x:Static ui:Conv.NaoVazio}}">
+            <TextBlock Text="Etapa" Classes="mute" FontSize="13" VerticalAlignment="Center"/>
+            <TextBlock Text="{Binding EtapaNumero}" Classes="mono" FontSize="13" Foreground="{DynamicResource Text2}" VerticalAlignment="Center"/>
+            <TextBlock Text="{Binding EtapaTitulo}" FontWeight="SemiBold" FontSize="13" VerticalAlignment="Center"/>
+          </StackPanel>
+          <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding TemPasso}">
+            <TextBlock Text="Passo" Classes="mute" FontSize="13" VerticalAlignment="Center"/>
+            <Ellipse Width="7" Height="7" ui:Tom.Fill="{Binding Tom}" VerticalAlignment="Center"/>
+            <TextBlock Text="{Binding Passo}" FontWeight="SemiBold" FontSize="13" VerticalAlignment="Center"/>
+            <TextBlock Text="{Binding Tarefas}" Classes="sub" FontSize="13" VerticalAlignment="Center"/>
+          </StackPanel>
+        </WrapPanel>
+        <TextBlock Text="{Binding Detalhe}" ui:Tom.Fg="{Binding Tom}" FontSize="12.5" TextWrapping="Wrap" Margin="0,-6,0,0"
+                   IsVisible="{Binding Detalhe, Converter={x:Static ui:Conv.NaoVazio}}"/>
+      </StackPanel>
+    </StackPanel>
+  </Border>
+</UserControl>

@@ -1,0 +1,32 @@
+/* O padding (--space-6 → --space-8 em 768px) é o do Card raised. */
+.card {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  max-width: var(--layout-auth-card-width);
+  border-radius: var(--radius-lg);
+  box-shadow:
+    0 24px 48px -12px rgba(79, 70, 229, 0.18),
+    var(--shadow-lg);
+}
+
+/* Faixa com o degradê da marca no topo do card. */
+.card::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 4px;
+  background-image: var(--gradient-brand);
+}
+
+.title {
+  margin: 0;
+}
+
+.description {
+  margin: var(--space-2) 0 0;
+}
+
+.content {
+  margin-top: var(--space-6);
+}

@@ -1,0 +1,16 @@
+/* Estado vazio na mesma altura do gráfico: 240px abaixo de --breakpoint-md. */
+.empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: calc(var(--space-16) * 3 + var(--space-12));
+  margin: 0;
+  text-align: center;
+}
+
+/* A partir de --breakpoint-md (768px): 280px. */
+@media (min-width: 768px) {
+  .empty {
+    height: calc(var(--space-16) * 4 + var(--space-6));
+  }
+}
